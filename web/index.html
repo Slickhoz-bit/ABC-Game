@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bright Steps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, encouraging, calm; big and simple for 5–7 year olds.
+   IDEA: a chunky wooden toy box — each game is a bright block you press.
+   PICTURE: the four game blocks themselves, then the activity board.
+   COLOUR and TYPE: sunny yellow field, coral/blue/orange/teal blocks; Fredoka UI, Andika (single-story a, g) for letters.
+   LAYOUT: one column, 2×2 blocks on home, one big stage per activity, everything thumb-sized. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffd84d,#141c44);--card:light-dark(#ffffff,#222c66);--ink:light-dark(#1d2340,#fff4d4);
+--soft:light-dark(#4f5574,#c6cbec);--line:light-dark(#1d2340,#060a22);--tile:light-dark(#fff6d6,#18215a);
+--coral:#ff6b57;--blue:#3a5bd9;--orange:#f28c00;--teal:#12968a;--good:#12968a;--bad:light-dark(#ffd0c8,#6a2b33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Fredoka,ui-rounded,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.ab{font-family:Andika,"Comic Sans MS",sans-serif}
+#app{max-width:1040px;margin:0 auto;padding:16px max(4vw,14px) 48px}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:30px;margin:0;line-height:1.1}
+.sub{margin:4px 0 0;color:var(--soft)}
+.btn{font:inherit;font-weight:600;font-size:20px;min-height:60px;padding:8px 22px;border:3px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--line);cursor:pointer;touch-action:manipulation;position:relative}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.btn:focus-visible,.cell:focus-visible,.box:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.btn.go{background:var(--blue);color:#fff}
+.btn.icon{width:64px;padding:0;display:grid;place-items:center}
+.btn.small{font-size:17px;min-height:52px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.5vw,22px)}
+.card{display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:left;border-radius:26px}
+.glyph{background:var(--c);color:#fff;height:clamp(118px,22vw,190px);display:grid;place-items:center;font-size:clamp(46px,10vw,92px);font-weight:700;border-bottom:3px solid var(--line);width:100%}
+.gw{display:flex;gap:6px}.gw i,.gn i{font-style:normal;border:3px solid #fff;border-radius:12px;padding:0 .12em;line-height:1.1}
+.gn{display:flex;gap:5px;font-size:.5em}.gn i{width:1.3em;text-align:center}.gn i.on{background:#fff;color:var(--orange)}
+.meta{padding:12px 16px 16px;display:grid;gap:6px;width:100%}
+.ct{font-size:clamp(20px,3vw,26px);font-weight:700;line-height:1.1}
+.dots{display:flex;gap:6px;flex-wrap:wrap}.dot{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--line);background:var(--card)}.dot.on{background:var(--c)}.dot.cur{box-shadow:0 0 0 3px var(--c)}
+.step{font-size:15px;color:var(--soft);font-weight:500}
+.foot{margin-top:28px;display:flex;justify-content:center}
+.hold{overflow:hidden;font-size:16px;min-height:52px}.hold .fill{position:absolute;inset:0;width:0;background:var(--orange);opacity:.5}.hold.holding .fill{width:100%;transition:width 2s linear}.hold span{position:relative}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pips{display:flex;gap:8px}.pips i{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);background:var(--card)}.pips i.on{background:var(--blue)}
+.prompt{font-size:clamp(20px,3.2vw,26px);text-align:center;margin:16px auto;max-width:34ch;font-weight:600;min-height:1.5em;text-wrap:balance}
+.stage{background:var(--card);border:3px solid var(--line);border-radius:28px;box-shadow:0 6px 0 var(--line);padding:clamp(16px,3vw,32px);min-height:440px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+.row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.choices{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.choice{min-width:100px;min-height:100px;font-size:40px}
+.choice.letter{font-size:68px;min-width:120px;min-height:120px;line-height:1}
+.choice.picc .emo{font-size:64px;line-height:1}
+.choice.num{font-size:44px;min-width:92px}
+.choice.wrong{opacity:.3;box-shadow:none;transform:translateY(4px)}
+.choice.right{background:var(--good);color:#fff}
+.intro{display:grid;gap:10px;justify-items:center}
+.bigl{font-size:clamp(110px,24vw,200px);line-height:1;color:var(--coral);font-weight:700}
+.kw{display:flex;align-items:center;gap:12px;font-size:28px}.emo{font-size:52px;line-height:1}
+.pad{position:relative;width:min(100%,360px);aspect-ratio:1;border:3px solid var(--line);border-radius:24px;background:var(--tile);touch-action:none;container-type:size;overflow:hidden}
+.pad .lines{position:absolute;inset:0;background:linear-gradient(transparent 27%,var(--soft) 27%,var(--soft) calc(27% + 2px),transparent 0,transparent 52%,color-mix(in srgb,var(--soft) 50%,transparent) 52%,color-mix(in srgb,var(--soft) 50%,transparent) calc(52% + 2px),transparent 0,transparent 77%,var(--soft) 77%,var(--soft) calc(77% + 3px),transparent 0)}
+.pad .guide{position:absolute;inset:0;display:grid;place-items:center;font-size:72cqh;line-height:1;opacity:.2;pointer-events:none}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%}
+.pic{width:140px;height:140px;border-radius:26px;background:var(--tile);border:3px dashed var(--line);display:grid;place-items:center;font-size:84px;font-weight:700;color:var(--soft)}
+.pic.shown{border-style:solid}
+.boxes{display:flex;gap:12px}
+.box{width:clamp(78px,18vw,112px);aspect-ratio:1;border:3px dashed var(--line);border-radius:20px;background:transparent;color:var(--ink);font-size:clamp(48px,11vw,76px);display:grid;place-items:center;padding:0;cursor:pointer}
+.box.full{border-style:solid;background:var(--tile)}.box.bad{background:var(--bad)}.box.good{background:var(--good);color:#fff}
+.tiles{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;min-height:90px}
+.tile{font-size:50px;min-width:86px;min-height:86px;line-height:1;background:var(--tile)}
+.hint{animation:pulse 1s ease-in-out infinite;border-color:var(--orange)}
+.word{font-size:clamp(84px,18vw,150px);line-height:1;display:flex}
+.word button{font:inherit;background:none;border:0;color:inherit;padding:0 .04em;border-radius:14px;cursor:pointer}
+.word button:active{background:var(--tile)}
+.nrow{display:flex;gap:20px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:130px}
+.dice{display:flex;gap:12px}.die{width:110px;height:110px}
+.dface{fill:var(--card);stroke:var(--line);stroke-width:5}.pip{fill:var(--ink)}.pip.lit{fill:var(--orange);r:14px}
+div.die.cover{display:grid;place-items:center;border:5px solid var(--line);border-radius:22px;font-size:60px;font-weight:700;background:var(--tile)}
+.roll{font-size:30px;min-height:96px;padding:0 40px;background:var(--orange);color:#fff}
+.move{font-size:30px}.move b{font-size:48px;color:var(--orange)}
+.startpad{align-self:flex-start;border:3px solid var(--line);border-radius:14px;padding:4px 14px;font-weight:700;background:var(--tile)}.startpad.on{background:var(--orange);color:#fff}
+.board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(3px,.8vw,6px);width:100%}
+.cell{aspect-ratio:1;border:2.5px solid var(--line);border-radius:10px;font:inherit;font-size:clamp(12px,2.4vw,22px);font-weight:600;display:grid;place-items:center;background:var(--tile);color:var(--ink);padding:0;cursor:pointer}
+.cell.trail{background:color-mix(in srgb,var(--orange) 30%,var(--tile))}
+.cell.on{background:var(--orange);color:#fff;transform:scale(1.08)}
+.cell.next{outline:4px solid var(--blue);outline-offset:1px;animation:pulse 1.2s ease-in-out infinite}
+.story{font-size:clamp(20px,3vw,25px);max-width:36ch;text-wrap:balance}
+.frames{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.frame{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;border:3px solid var(--line);border-radius:14px;padding:4px;background:var(--line);width:min(100%,330px)}
+.fc{aspect-ratio:1;border-radius:9px;background:var(--card);display:grid;place-items:center;font-size:clamp(22px,5vw,36px);transition:opacity .4s,transform .2s}
+.fc.b{background:color-mix(in srgb,var(--teal) 28%,var(--card))}
+.fc.lit{outline:4px solid var(--orange);transform:scale(1.1);z-index:1}
+.fc.gone{opacity:.18;filter:grayscale(1)}
+.mrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}.mrow .fc{width:clamp(44px,9vw,62px);border:3px solid var(--line)}
+.leafc{font-size:clamp(64px,12vw,96px);line-height:1}
+.cbox{border:3px solid var(--line);border-radius:16px;padding:6px 16px;font-size:36px;font-weight:700;background:var(--tile);transition:transform .2s}.cbox.lit{outline:4px solid var(--orange);transform:scale(1.08)}
+.eq{font-size:clamp(36px,7vw,56px);font-weight:700;letter-spacing:.04em}
+.star{width:150px;height:150px}
+.big{font-size:28px;margin:0;font-weight:600}
+.plist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:20px}
+.pcard{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:18px;border-top:14px solid var(--c)}
+.pcard h3{margin:0;font-size:24px}.pcard p{margin:8px 0}
+.meter{height:14px;border-radius:9px;background:var(--tile);border:2px solid var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--c)}
+.stats{color:var(--soft);font-size:15px}
+.pcard li.ok{text-decoration:line-through;color:var(--soft)}
+.how{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:18px 22px;margin-top:20px}.how ul{padding-left:20px;margin:10px 0 0}.how li{margin:6px 0}
+.danger{margin-top:20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+summary{cursor:pointer;font-weight:600}
+@keyframes pulse{50%{transform:scale(1.08)}}
+@keyframes pop{from{transform:scale(.4)}}
+.pop{animation:pop .3s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:520px){.btn.icon{width:56px}.pips{gap:5px}.pips i{width:14px;height:14px}.stage{min-height:380px}.choice.letter{min-width:96px;min-height:96px;font-size:56px}.choice.num{min-width:76px;font-size:36px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const rnd=n=>Math.floor(Math.random()*n);
+const rr=(a,b)=>a+rnd(b-a+1);
+const pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const ROUND=6, KEY='bright-steps-v1', KEYS=['letters','words','numbers','math'];
+const SPK='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+const HOME='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg>';
+const STAR='<svg class="star pop" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l13 28 30 3-23 20 7 30-27-16-27 16 7-30L7 37l30-3z" fill="#ffd84d" stroke="#1d2340" stroke-width="5" stroke-linejoin="round"/></svg>';
+
+/* ---------- speech ---------- */
+const speechOK='speechSynthesis' in window;let voice=null;
+function pickVoice(){if(!speechOK)return;const vs=speechSynthesis.getVoices();voice=vs.find(v=>v.lang==='en-US'&&/Samantha|Google US English|Aria|Jenny|Ava|Allison/i.test(v.name))||vs.find(v=>v.lang==='en-US')||vs.find(v=>/^en/i.test(v.lang))||null}
+if(speechOK){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+// In the Android app, speech goes through the phone's own text-to-speech engine.
+const NATIVE=window.AndroidTTS||null,pend={};let sid=0;
+window.__ttsDone=id=>{const r=pend[id];if(r){delete pend[id];r()}};
+const flushNative=()=>{for(const id of Object.keys(pend)){const r=pend[id];delete pend[id];r()}};
+function say(text,rate=.85){
+ if(NATIVE)return new Promise(res=>{flushNative();const id='u'+(++sid);pend[id]=res;setTimeout(()=>window.__ttsDone(id),2500+text.length*110);try{NATIVE.speak(String(text),rate,id)}catch(e){window.__ttsDone(id)}});
+ if(!speechOK)return wait(300);return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;u.lang='en-US';u.rate=rate;u.pitch=1.1;u.onend=fin;u.onerror=fin;setTimeout(fin,1500+text.length*95);speechSynthesis.speak(u)}catch(e){fin()}})}
+let instr='',idleT=0;
+const arm=()=>{clearTimeout(idleT);if(instr)idleT=setTimeout(()=>say(instr),15000)};
+function tell(spoken,shown){instr=spoken;const p=$('#prompt');if(p)p.textContent=shown||spoken;arm();return say(spoken)}
+document.addEventListener('pointerdown',arm);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!NATIVE&&speechOK)speechSynthesis.cancel()});
+
+/* ---------- progress (this device only) ---------- */
+const fresh=()=>({level:0,hist:[],mastered:0,answered:0,right:0,recent:[],intro:[],writes:{},pos:0,posLevel:0});
+const prog={};
+function load(){let d={};try{d=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}for(const k of KEYS)prog[k]=Object.assign(fresh(),d[k]||{})}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}}
+
+/* ---------- shared bits ---------- */
+function choiceSet(box,opts,label,cls){const row=document.createElement('div');row.className='choices';row.innerHTML=opts.map(o=>`<button class="btn choice ${cls}" data-v="${o}">${label(o)}</button>`).join('');box.appendChild(row);return{row,wait:()=>new Promise(r=>{row.onclick=e=>{const b=e.target.closest('.choice');if(b&&!b.disabled){row.onclick=null;r(b)}}})}}
+async function ask(set,answer,onWrong,my){let first=true;for(;;){const b=await set.wait();if(my!==token)return first;if(b.dataset.v===String(answer)){b.classList.add('right');return first}first=false;b.classList.add('wrong');b.disabled=true;await onWrong(b.dataset.v)}}
+function numOpts(ans,lo,hi,n){const s=new Set([ans]);for(const x of shuffle([1,-1,2,-2,3,-3,4,-4].map(d=>ans+d).filter(x=>x>=lo&&x<=hi))){if(s.size>=n)break;s.add(x)}return[...s].sort((a,b)=>a-b)}
+
+/* ---------- letters ---------- */
+// sound (approximate for device speech), keyword, picture. Keywords start with one consonant then a vowel.
+const L={s:['sss','sun','☀️'],a:['ah','apple','🍎'],t:['tuh','tiger','🐯'],p:['puh','pig','🐷'],i:['ih','insect','🐜'],n:['nnn','nose','👃'],m:['mmm','moon','🌙'],d:['duh','dog','🐶'],g:['guh','goat','🐐'],o:['aw','octopus','🐙'],c:['kuh','cat','🐱'],k:['kuh','kite','🪁'],e:['eh','egg','🥚'],u:['uh','umbrella','☂️'],r:['rrr','rabbit','🐰'],h:['huh','hat','🎩'],b:['buh','bus','🚌'],f:['fff','fish','🐟'],l:['lll','lion','🦁'],j:['juh','jet','✈️'],v:['vvv','van','🚐'],w:['wuh','web','🕸️'],x:['ks','fox','🦊'],y:['yuh','yo-yo','🪀'],z:['zzz','zebra','🦓'],q:['kwuh','queen','👑']};
+const NM={a:'ay',b:'bee',c:'see',d:'dee',e:'ee',f:'eff',g:'jee',h:'aitch',i:'eye',j:'jay',k:'kay',l:'ell',m:'em',n:'en',o:'oh',p:'pee',q:'cue',r:'are',s:'ess',t:'tee',u:'you',v:'vee',w:'double you',x:'ex',y:'why',z:'zee'};
+// common letters first so words come early; b/d and p/q kept in different groups
+const GROUPS=[['s','a','t','p'],['i','n','m','d'],['g','o','c','k'],['e','u','r','h'],['b','f','l','j'],['v','w','x','y','z','q']];
+const introLine=c=>c==='x'?'This is ex. Ex says ks, like at the end of fox.':`This is ${NM[c]}. ${NM[c]} says ${L[c][0]}, like ${L[c][1]}.`;
+const letters={title:'Letter Lab',color:'var(--coral)',glyph:'<span class="ab">Aa</span>',hello:'Letter Lab',
+ levels:GROUPS.map(g=>({name:'Letters '+g.join(' '),talk:'the letters '+g.map(c=>NM[c]).join(', ')})),
+ tip:'Hunt for this week’s letters on signs, cereal boxes and books. Ask “What sound does it make?” Reversing b and d before age 7 is normal.',
+ gen(lvl,easy,P,review){
+  if(!review){const f=GROUPS[lvl].filter(c=>!P.intro.includes(c));if(f.length)return{type:'intro',letters:f}}
+  const known=GROUPS.slice(0,lvl+1).flat(),t=Math.random()<.65?pick(GROUPS[lvl]):pick(known),r=Math.random();
+  if(r<.17)return{type:'write',t};
+  const others=shuffle(known.filter(c=>c!==t)).slice(0,easy?1:2);
+  return{type:r<.6?'sound':'name',t,opts:shuffle([t,...others]),upper:r>=.6&&Math.random()<.4};
+ },
+ async render(it,st,P,my){
+  if(it.type==='intro'){
+   for(const c of it.letters){if(my!==token)return null;
+    st.innerHTML=`<div class="intro"><div class="bigl ab">${c.toUpperCase()}${c}</div><div class="kw"><span class="emo">${L[c][2]}</span><span>${L[c][1]}</span></div></div><div class="row"><button class="btn" id="hearL">Hear it again</button><button class="btn go" id="nx">Next</button></div>`;
+    const line=introLine(c);$('#hearL').onclick=()=>say(line);tell(line,'Meet a new letter!');
+    await new Promise(r=>$('#nx').onclick=r);if(!P.intro.includes(c))P.intro.push(c)}
+   save();return null}
+  if(it.type==='write'){
+   const c=it.t,guide=(P.writes[c]||0)<2;
+   st.innerHTML=`<div class="pad"><div class="lines"></div><div class="guide ab" id="guide"${guide?'':' hidden'}>${c}</div><canvas id="cv" aria-label="Writing pad"></canvas></div><div class="row"><button class="btn" id="clr">Start over</button><button class="btn" id="shw">Show me</button><button class="btn go" id="ok">I wrote it!</button></div>`;
+   const cv=$('#cv'),ctx=cv.getContext('2d'),r0=cv.getBoundingClientRect(),d=devicePixelRatio||1;
+   cv.width=r0.width*d;cv.height=r0.height*d;ctx.scale(d,d);ctx.lineWidth=Math.max(10,r0.width/24);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=ctx.fillStyle='#ff6b57';
+   const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+   let drawing=false,last=null;
+   cv.onpointerdown=e=>{drawing=true;cv.setPointerCapture(e.pointerId);last=pt(e);ctx.beginPath();ctx.arc(last.x,last.y,ctx.lineWidth/2,0,7);ctx.fill()};
+   cv.onpointermove=e=>{if(!drawing)return;const p=pt(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p};
+   cv.onpointerup=cv.onpointercancel=()=>{drawing=false};
+   $('#clr').onclick=()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.restore()};
+   $('#shw').onclick=()=>{$('#guide').hidden=false;say(`Here is ${NM[c]}. Write it on top.`)};
+   tell(`Write the letter ${NM[c]} with your finger. ${NM[c]} says ${L[c][0]}.`,`Write the letter ${c} with your finger.`);
+   await new Promise(r=>$('#ok').onclick=r);if(my!==token)return null;
+   P.writes[c]=(P.writes[c]||0)+1;await say(`Nice writing! You made the letter ${NM[c]}.`);return null}
+  const disp=c=>it.upper?c.toUpperCase():c;st.innerHTML='';
+  const set=choiceSet(st,it.opts,c=>`<span class="ab">${disp(c)}</span>`,'letter');
+  tell(it.type==='sound'?`Which letter says ${L[it.t][0]}?`:`Find the letter ${NM[it.t]}.`,it.type==='sound'?'Which letter makes the sound you hear?':'Find the letter you hear.');
+  const first=await ask(set,it.t,v=>say(`That one is ${NM[v]}. It says ${L[v][0]}. Listen: ${NM[it.t]} says ${L[it.t][0]}.`),my);
+  await say(`${first?pick(['Yes! Great listening.','You got it! You listened carefully.','Yes! You looked closely.']):'There it is!'} ${NM[it.t]} says ${L[it.t][0]}.`);
+  return first}
+};
+
+/* ---------- words (phonics) ---------- */
+const WL=[['cat','hat','bat','map','can','van','cap','rat','pan','man'],['pig','pin','bin','kid','lip','six'],['dog','log','hog','fox','box','cop'],['bug','bus','cup','sun','nut','hut','tub'],['hen','ten','pen','net','jet','bed','web','leg']];
+const PIC={cat:'🐱',hat:'🎩',bat:'🦇',map:'🗺️',can:'🥫',van:'🚐',cap:'🧢',rat:'🐀',pan:'🍳',man:'👨',pig:'🐷',pin:'📌',bin:'🗑️',kid:'🧒',lip:'👄',six:'6️⃣',dog:'🐶',log:'🪵',hog:'🐗',fox:'🦊',box:'📦',cop:'👮',bug:'🐛',bus:'🚌',cup:'☕',sun:'☀️',nut:'🥜',hut:'🛖',tub:'🛁',hen:'🐔',ten:'🔟',pen:'🖊️',net:'🥅',jet:'✈️',bed:'🛏️',web:'🕸️',leg:'🦵'};
+const snd=w=>[...w].map(c=>L[c][0]);
+const diff1=(a,b)=>{let i=-1;for(let k=0;k<a.length;k++)if(a[k]!==b[k]){if(i>=0)return -1;i=k}return i};
+const distract=(w,list,n,avoid=[])=>shuffle([...new Set([...list.join(''),'a','e','i','o','u','m','s','t'])].filter(c=>!w.includes(c)&&!avoid.includes(c))).slice(0,n);
+async function buildWord(it,st,my){
+ const w=it.w,sounds=snd(w),boxes=it.type==='chain'?[...it.from]:Array(w.length).fill('');
+ const tiles=it.tiles.slice();let first=true,tries=0,busy=false,hintIdx=-1;
+ st.innerHTML='<div class="pic" id="pic">?</div><div class="boxes" id="bx"></div><div class="tiles" id="tl"></div>';
+ const setHint=()=>{hintIdx=-1;if(tries>=2){const k=boxes.findIndex(c=>!c);if(k>=0)hintIdx=tiles.indexOf(w[k])}};
+ const draw=()=>{$('#bx').innerHTML=boxes.map((c,i)=>`<button class="box ${c?'full':''}" data-i="${i}" aria-label="${c?'letter '+c:'empty box'}"><span class="ab">${c}</span></button>`).join('');$('#tl').innerHTML=tiles.map((c,i)=>`<button class="btn tile ab ${i===hintIdx?'hint':''}" data-t="${i}">${c}</button>`).join('')};
+ draw();
+ tell(it.type==='chain'?`This says ${it.from}. Tap a letter to take it out, and change it to make ${w}. ${w}.`:`Build the word ${w}. ${sounds.join(', ')}. ${w}.`,it.type==='chain'?`This says “${it.from}.” Change one letter to make the word you hear.`:'Build the word you hear.');
+ return new Promise(res=>{
+  const check=async()=>{if(boxes.some(c=>!c))return;busy=true;const els=[...st.querySelectorAll('.box')];
+   if(boxes.join('')===w){els.forEach(e=>e.classList.add('good'));const p=$('#pic');p.textContent=PIC[w];p.classList.add('shown','pop');
+    await say(`${sounds.join('... ')}... ${w}!`,.7);if(my!==token)return;
+    await say(first?pick(['You heard every sound!','Great building, sound by sound!','You worked it out!']):'You kept trying and built it!');res(first);return}
+   first=false;tries++;boxes.forEach((c,i)=>{if(c!==w[i])els[i].classList.add('bad')});
+   await say(`Almost! Listen to each sound: ${sounds.join(', ')}.`,.8);if(my!==token)return;
+   boxes.forEach((c,i)=>{if(c!==w[i]){tiles.push(c);boxes[i]=''}});setHint();draw();busy=false};
+  st.onclick=e=>{if(busy||my!==token)return;const t=e.target.closest('[data-t]'),b=e.target.closest('[data-i]');
+   if(t){const k=boxes.findIndex(c=>!c);if(k<0)return;const c=tiles.splice(+t.dataset.t,1)[0];boxes[k]=c;setHint();draw();say(L[c][0],.8);check()}
+   else if(b&&boxes[+b.dataset.i]){const i=+b.dataset.i;tiles.push(boxes[i]);boxes[i]='';setHint();draw()}};
+ })}
+async function readWord(it,st,my){
+ const w=it.w,s=snd(w);
+ st.innerHTML=`<div class="word ab">${[...w].map(c=>`<button data-c="${c}" aria-label="sound of ${c}">${c}</button>`).join('')}</div><button class="btn small" id="help">Help me sound it out</button>`;
+ st.querySelector('.word').onclick=e=>{const b=e.target.closest('[data-c]');if(b)say(L[b.dataset.c][0],.8)};
+ $('#help').onclick=()=>say(s.join('... '),.7);
+ const set=choiceSet(st,it.opts,x=>`<span class="emo">${PIC[x]}</span>`,'picc');
+ tell('Read the word. Then tap its picture. Tap a letter to hear its sound.','Read the word, then tap its picture.');
+ const first=await ask(set,w,v=>say(`That's ${v}. Look at every letter. Let's sound it out: ${s.join('... ')}.`,.8),my);
+ await say(`${s.join('... ')}... ${w}! ${first?'You read every sound.':'You kept looking at every letter.'}`,.8);return first}
+const words={title:'Word Builder',color:'var(--blue)',glyph:'<span class="ab gw"><i>c</i><i>a</i><i>t</i></span>',
+ levels:[['Short a words','cat'],['Short i words','pig'],['Short o words','dog'],['Short u words','bug'],['Short e words','hen'],['Mixed short words','all of them']].map(([n,e])=>({name:n,talk:`${n.toLowerCase()}, like ${e}`})),
+ tip:'Have your child read the word out loud to you before tapping a picture. If they guess, say “Let’s look at every letter” rather than “Look at the picture.”',
+ gen(lvl,easy){
+  const list=lvl<5?WL[lvl]:WL.flat(),r=Math.random();
+  if(r>=.8){const pairs=[];for(const a of list)for(const b of list)if(a!==b&&diff1(a,b)>=0)pairs.push([a,b]);
+   if(pairs.length){const[a,b]=pick(pairs),i=diff1(a,b);return{type:'chain',from:a,w:b,tiles:shuffle([b[i],...distract(b,list,easy?1:2,[a[i]])])}}}
+  if(r<.45||r>=.8){const w=pick(list);return{type:'build',w,tiles:shuffle([...w,...distract(w,list,easy?1:2)])}}
+  const w=pick(list),near=shuffle(list.filter(x=>x!==w&&(x[0]===w[0]||x.slice(1)===w.slice(1)||x[1]===w[1]))),rest=shuffle(list.filter(x=>x!==w&&!near.includes(x)));
+  return{type:'read',w,opts:shuffle([w,...[...near,...rest].slice(0,easy?1:2)])}},
+ render:(it,st,P,my)=>it.type==='read'?readWord(it,st,my):buildWord(it,st,my)
+};
+
+/* ---------- numbers (linear path + quick-look dice) ---------- */
+const NLV=[{end:10,die:3,dice:1,name:'Path to 10, small dice'},{end:10,die:6,dice:1,name:'Path to 10'},{end:20,die:6,dice:1,name:'Path to 20'},{end:30,die:6,dice:1,name:'Path to 30'},{end:50,die:6,dice:2,name:'Path to 50, two dice'},{end:100,die:6,dice:2,name:'Path to 100, two dice'}];
+const PIPS={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const dieSVG=(n,lit)=>`<svg class="die" viewBox="0 0 120 120" role="img" aria-label="${n} dots"><rect x="6" y="6" width="108" height="108" rx="22" class="dface"/>${PIPS[n].map((p,i)=>`<circle cx="${(p%3)*32+28}" cy="${Math.floor(p/3)*32+28}" r="11" class="pip${i===lit?' lit':''}"/>`).join('')}</svg>`;
+const numbers={title:'Number Path',color:'var(--orange)',glyph:'<span class="gn"><i>1</i><i>2</i><i>3</i><i class="on">4</i><i>5</i></span>',noReview:true,
+ levels:NLV.map(l=>({name:l.name,talk:'the '+l.name.toLowerCase()})),
+ tip:'Count on out loud together: “You’re on 5… 6, 7, 8!” Real board games with straight numbered paths (like Chutes and Ladders) build the same skill.',
+ gen:(lvl,easy)=>({lvl,easy,rolls:Array.from({length:NLV[lvl].dice},()=>rr(1,NLV[lvl].die))}),
+ async render(it,st,P,my){
+  const Lv=NLV[it.lvl];if(P.posLevel!==it.lvl){P.pos=0;P.posLevel=it.lvl}
+  const total=it.rolls.reduce((a,b)=>a+b,0),many=it.rolls.length>1;
+  st.innerHTML='<div class="nrow"><div class="dice" id="dice"></div><div id="dq"></div></div><div class="startpad" id="sp">Start</div><div class="board" id="bd"></div>';
+  const board=$('#bd');
+  const paint=nx=>{board.innerHTML=Array.from({length:Lv.end},(_,i)=>{const k=i+1;return`<button class="cell${k===P.pos?' on':''}${k<P.pos?' trail':''}${k===nx?' next':''}" data-k="${k}">${k}</button>`}).join('');$('#sp').classList.toggle('on',P.pos===0)};
+  const showDice=g=>{let rem=g;$('#dice').innerHTML=it.rolls.map(n=>{const l=rem>=0&&rem<n?rem:-1;rem-=n;return dieSVG(n,l)}).join('')};
+  paint(-1);
+  $('#dice').innerHTML='<button class="btn roll" id="roll">Roll</button>';
+  tell(P.pos===0?'Tap Roll to start your trip!':`You're on ${P.pos}. Tap Roll!`);
+  await new Promise(r=>$('#roll').onclick=r);if(my!==token)return null;
+  showDice(-1);
+  tell(many?'How many dots in all?':'How many dots?');
+  const flash=it.easy?0:many?2200:1500;
+  if(flash){await wait(flash);if(my!==token)return null;$('#dice').innerHTML=it.rolls.map(()=>'<div class="die cover">?</div>').join('')}
+  const set=choiceSet($('#dq'),numOpts(total,many?2:1,many?12:Lv.die,it.easy?2:4),x=>x,'num');
+  let first=true;
+  for(;;){const b=await set.wait();if(my!==token)return null;if(+b.dataset.v===total){b.classList.add('right');break}
+   first=false;b.classList.add('wrong');b.disabled=true;await say("Let's look again and count.");
+   for(let g=0;g<total;g++){if(my!==token)return null;showDice(g);await say(String(g+1),1.05)}
+   showDice(-1);await say(`${total} dots.`)}
+  showDice(-1);
+  await say(first?`Yes! You saw ${total} ${total===1?'dot':'dots'}${many?' in all':''}.`:`That's it! ${total}.`);if(my!==token)return null;
+  const target=Math.min(P.pos+total,Lv.end);
+  $('#dq').innerHTML=`<div class="move">Move <b>${total}</b></div>`;paint(P.pos+1);
+  await tell(P.pos===0?`Now move ${total}. Start at 1 and tap each square.`:`You're on ${P.pos}. Count on ${total}! Tap the next squares.`);
+  await new Promise(res=>{board.onclick=e=>{const c=e.target.closest('[data-k]');if(!c||my!==token)return;const k=+c.dataset.k;
+   if(k!==P.pos+1){if(k!==P.pos)say('Tap the next square.');return}
+   P.pos=k;paint(k<target?k+1:-1);say(String(k),1.05);if(k===target){board.onclick=null;res()}}});
+  await wait(600);if(my!==token)return null;
+  if(target===Lv.end){await say(`You made it all the way to ${Lv.end}! Next time we start a new trip.`);P.pos=0}else await say(`You landed on ${target}!`);
+  save();return first}
+};
+
+/* ---------- story math ---------- */
+const THINGS=[{e:'🐦',one:'bird',many:'birds',place:'on the branch',c1:'flies over',cn:'fly over',l1:'flies away',ln:'fly away'},{e:'🦆',one:'duck',many:'ducks',place:'in the pond',c1:'swims over',cn:'swim over',l1:'swims away',ln:'swim away'},{e:'🐞',one:'bug',many:'bugs',place:'on the leaf',c1:'crawls over',cn:'crawl over',l1:'crawls away',ln:'crawl away'},{e:'🐟',one:'fish',many:'fish',place:'in the water',c1:'swims over',cn:'swim over',l1:'swims away',ln:'swim away'}];
+const nn=(T,n)=>`${n} ${n===1?T.one:T.many}`,be=n=>n===1?'is':'are',A=(n,c)=>Array(n).fill(c);
+function story(it){const T=it.T,{a,b}=it;switch(it.type){
+ case'add':return`${nn(T,a)} ${be(a)} ${T.place}. ${nn(T,b).replace(/^(\d+)/,'$1 more')} ${b===1?T.c1:T.cn}. How many ${T.many} now?`;
+ case'sub':return`${nn(T,a)} ${be(a)} ${T.place}. ${b} ${b===1?T.l1:T.ln}. How many are left?`;
+ case'miss':return`There are ${nn(T,it.t)}. Some are hiding under the leaf. You can see ${it.v}. How many are hiding?`;
+ case'on':return`${nn(T,a)} ${be(a)} in the box. ${nn(T,b).replace(/^(\d+)/,'$1 more')} ${b===1?T.c1:T.cn}. How many in all?`;
+ case'dbl':return`${a} ${T.many} here and ${a} ${T.many} there. How many in all?`;
+ default:return`${a} ${T.many} and ${b} more. Fill up the ten first! How many in all?`}}
+const eqText=it=>it.type==='sub'?`${it.a} − ${it.b} = ?`:it.type==='miss'?`${it.v} + ? = ${it.t}`:`${it.a} + ${it.b} = ?`;
+const sentence=it=>it.type==='sub'?`${it.a} take away ${it.b} leaves ${it.ans}.`:it.type==='miss'?`${it.v} and ${it.ans} make ${it.t}.`:`${it.a} and ${it.b} make ${it.ans}.`;
+const praise=it=>({add:`Yes! ${sentence(it)} You counted carefully.`,on:`Yes! You counted on from ${it.a}. ${sentence(it)}`,sub:`Yes! ${sentence(it)}`,miss:`Yes! ${sentence(it)} You found the missing part.`,dbl:`Yes! ${sentence(it)} That's a double!`,ten:`Yes! You made a ten first. ${sentence(it)}`})[it.type];
+function frames(list,T,size){let html='',j=0;const nf=Math.max(1,Math.ceil(list.length/size));for(let f=0;f<nf;f++){html+='<div class="frame">';for(let k=0;k<size;k++){const c=list[f*size+k];html+=c?`<div class="fc ${c}" data-i="${j++}">${T.e}</div>`:'<div class="fc empty"></div>'}html+='</div>'}return`<div class="frames">${html}</div>`}
+function model(it){const T=it.T,{a,b}=it;switch(it.type){
+ case'add':return frames([...A(a,'a'),...A(b,'b')],T,a+b<=5?5:10);
+ case'sub':return frames(A(a,'a'),T,a<=5?5:10);
+ case'miss':return`<div class="mrow">${A(it.v,0).map((_,i)=>`<div class="fc a" data-i="${i}">${T.e}</div>`).join('')}<div class="leafc" id="leaf" aria-label="leaf hiding some">🍃</div></div>`;
+ case'on':return`<div class="mrow"><div class="cbox">${T.e} ${a}</div>${A(b,0).map((_,i)=>`<div class="fc b" data-i="${i}">${T.e}</div>`).join('')}</div>`;
+ default:return frames([...A(a,'a'),...A(10-a,null),...A(b,'b')],T,10)}}
+async function mathHint(it,st,my){
+ const items=[...st.querySelectorAll('.fc[data-i]')];
+ const lit=async(el,n)=>{el.classList.add('lit');await say(String(n),1.05);el.classList.remove('lit')};
+ const run=async(list,from)=>{for(let i=0;i<list.length;i++){if(my!==token)return;await lit(list[i],from+i+1)}};
+ switch(it.type){
+  case'add':await say("Let's count them all.");await run(items,0);break;
+  case'sub':await say("Let's count the ones that are left.");await run(items.filter(e=>!e.classList.contains('gone')),0);break;
+  case'miss':await say(`Think: ${it.v} and how many more make ${it.t}? Start at ${it.v}, and count on.`);for(let k=it.v+1;k<=it.t;k++){if(my!==token)return;await say(String(k),1.05)}await say(`We counted on ${it.ans} more.`);break;
+  case'on':{const bx=st.querySelector('.cbox');bx.classList.add('lit');await say(`There are ${it.a} in the box. Start at ${it.a}, then count on.`);bx.classList.remove('lit');await run(items,it.a);break}
+  case'dbl':await say(`Start at ${it.a}, then count on.`);await run(items.filter(e=>e.classList.contains('b')),it.a);break;
+  default:{const need=10-it.a,bs=items.filter(e=>e.classList.contains('b')),empt=[...st.querySelectorAll('.frame')[0].querySelectorAll('.fc.empty')];
+   await say(`${it.a} needs ${need} more to make ten. Let's move ${need} over.`);
+   bs.slice(0,need).forEach(e=>e.classList.add('gone'));empt.slice(0,need).forEach(e=>{e.classList.remove('empty');e.classList.add('b','pop');e.textContent=it.T.e});
+   await say(`${it.a} and ${need} make ten. Ten and ${it.b-need} more is ${it.ans}.`)}}}
+const math={title:'Story Math',color:'var(--teal)',glyph:'<span>3+2</span>',
+ levels:[['Adding up to 5','adding up to 5'],['Taking away up to 5','taking away'],['Missing part up to 5','finding the missing part'],['Counting on up to 10','counting on'],['Missing part up to 10','missing parts up to 10'],['Doubles and make ten (to 20)','doubles and making ten']].map(([n,t])=>({name:n,talk:t})),
+ tip:'Make story problems with snacks or toys: “You have 3 grapes and I give you 2 more.” Ask “How did you figure it out?” Fingers are a helpful tool, not cheating.',
+ gen(lvl,easy){let it;switch(lvl){
+  case 0:{const a=rr(1,4),b=rr(1,5-a);it={type:'add',a,b,ans:a+b};break}
+  case 1:{const a=rr(2,5),b=rr(1,a-1);it={type:'sub',a,b,ans:a-b};break}
+  case 2:{const t=rr(2,5),hd=rr(1,t-1);it={type:'miss',t,v:t-hd,ans:hd};break}
+  case 3:{const a=rr(4,8),b=rr(1,Math.min(4,10-a));it={type:'on',a,b,ans:a+b};break}
+  case 4:{const t=rr(6,10),hd=rr(2,Math.min(5,t-1));it={type:'miss',t,v:t-hd,ans:hd};break}
+  default:if(Math.random()<.5){const n=rr(2,9);it={type:'dbl',a:n,b:n,ans:2*n}}else{const a=rr(7,9),b=rr(11-a,9);it={type:'ten',a,b,ans:a+b}}}
+  it.T=pick(THINGS);it.opts=numOpts(it.ans,0,lvl>=5?20:10,easy?2:4);return it},
+ async render(it,st,P,my){
+  st.innerHTML=`<div class="story">${story(it)}</div><div class="model">${model(it)}</div><div class="eq" id="eq">${eqText(it)}</div><div id="ch"></div>`;
+  if(it.type==='sub')setTimeout(()=>{[...st.querySelectorAll('.fc.a')].slice(-it.b).forEach(e=>e.classList.add('gone'))},1400);
+  await tell(story(it),'Listen to the story, then tap the answer.');if(my!==token)return null;
+  const set=choiceSet($('#ch'),it.opts,x=>x,'num');
+  const first=await ask(set,it.ans,()=>mathHint(it,st,my),my);if(my!==token)return null;
+  $('#eq').textContent=eqText(it).replace('?',it.ans);
+  const lf=$('#leaf');if(lf)lf.outerHTML=A(it.ans,0).map(()=>`<div class="fc b pop">${it.T.e}</div>`).join('');
+  await say(first?praise(it):`That's it! ${sentence(it)}`);return first}
+};
+const ACT={letters,words,numbers,math};
+
+/* ---------- screens ---------- */
+let token=0;
+const stop=()=>{token++;instr='';clearTimeout(idleT);if(NATIVE){try{NATIVE.stop()}catch(e){}flushNative()}else if(speechOK)speechSynthesis.cancel()};
+function home(){
+ stop();
+ app.innerHTML=`<header class="top"><div><h1>Bright Steps</h1><p class="sub">Letters, reading and math for ages 5–7</p></div><button class="btn icon" id="hear" aria-label="Hear instructions">${SPK}</button></header>
+ <div class="cards">${KEYS.map(k=>{const a=ACT[k],P=prog[k],n=a.levels.length,done=P.mastered>=n;
+  return`<button class="btn card" data-k="${k}" style="--c:${a.color}"><span class="glyph">${a.glyph}</span><span class="meta"><span class="ct">${a.title}</span><span class="dots" aria-label="${P.mastered} of ${n} steps done">${a.levels.map((_,i)=>`<span class="dot${i<P.mastered?' on':''}${i===P.level&&!done?' cur':''}"></span>`).join('')}</span><span class="step">${done?'Every step done!':`Step ${P.level+1}: ${a.levels[P.level].name}`}</span></span></button>`}).join('')}</div>
+ <div class="foot"><button class="btn hold" id="gate"><span class="fill"></span><span>Grown-ups: press and hold</span></button></div>`;
+ $('#hear').onclick=()=>say('Pick a game! Letter Lab, Word Builder, Number Path, or Story Math.');
+ app.querySelector('.cards').onclick=e=>{const c=e.target.closest('[data-k]');if(c)play(c.dataset.k)};
+ const g=$('#gate');let ht=0;
+ g.addEventListener('pointerdown',()=>{g.classList.add('holding');ht=setTimeout(parent,2000)});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>g.addEventListener(ev,()=>{g.classList.remove('holding');clearTimeout(ht)}));
+}
+function shell(n){
+ app.innerHTML=`<div class="bar"><button class="btn icon" id="homeB" aria-label="Home">${HOME}</button><div class="pips" aria-label="${n} of ${ROUND} done">${A(ROUND,0).map((_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><button class="btn icon" id="again" aria-label="Hear again">${SPK}</button></div><p class="prompt" id="prompt"></p><div class="stage" id="stage"></div>`;
+ $('#homeB').onclick=home;$('#again').onclick=()=>say(instr);
+}
+const levelUpReady=h=>(h.length===3&&h.every(Boolean))||(h.length>=5&&h.slice(-5).filter(Boolean).length>=4);
+async function play(k){
+ stop();const my=token,a=ACT[k],P=prog[k];let n=0,wrongRun=0;
+ while(n<ROUND){
+  const review=!a.noReview&&P.level>0&&Math.random()<.25,lvl=review?rnd(P.level):P.level;
+  const it=a.gen(lvl,wrongRun>=2,P,review);
+  shell(n);
+  const res=await a.render(it,$('#stage'),P,my);
+  if(my!==token)return;
+  if(it.type!=='intro')n++;
+  if(res===true||res===false){
+   P.answered++;if(res)P.right++;P.recent=[...P.recent,res].slice(-20);wrongRun=res?0:wrongRun+1;
+   if(!review){P.hist.push(res);if(levelUpReady(P.hist)){const old=P.level;P.mastered=Math.max(P.mastered,old+1);P.hist=[];if(old<a.levels.length-1)P.level=old+1;save();await levelUp(a,P,old,n,my);if(my!==token)return}}}
+  save();await wait(300);if(my!==token)return}
+ shell(ROUND);const st=$('#stage');
+ st.innerHTML=`${STAR}<h2>Great practicing!</h2><p class="big">You can play again or take a break.</p><div class="row"><button class="btn go" id="pa">Play again</button><button class="btn" id="hm">Home</button></div>`;
+ $('#pa').onclick=()=>play(k);$('#hm').onclick=home;
+ tell('Great practicing! You can play again, or take a break.','Great practicing!');
+}
+async function levelUp(a,P,old,n,my){
+ shell(n);const all=P.mastered>=a.levels.length,st=$('#stage');
+ st.innerHTML=`${STAR}<h2>Step complete!</h2><p class="big">${a.levels[old].name}</p><p>${all?'You finished every step. Keep practicing!':`Next: ${a.levels[P.level].name}`}</p><button class="btn go" id="nx">Keep going</button>`;
+ tell(all?'You worked hard and finished every step! Amazing.':`You worked hard and finished a step! Next up: ${a.levels[P.level].talk}.`,'Step complete!');
+ await new Promise(r=>$('#nx').onclick=r);
+}
+function parent(){
+ stop();
+ app.innerHTML=`<div class="bar"><button class="btn" id="back">← Back to games</button></div>
+ <h1 style="margin-top:20px">Grown-ups</h1><p class="sub">Progress is saved in this browser on this device only. Nothing is sent anywhere.</p>
+ <div class="plist">${KEYS.map(k=>{const a=ACT[k],P=prog[k],n=a.levels.length,acc=P.recent.length?`${Math.round(P.recent.filter(Boolean).length/P.recent.length*100)}% right on first try lately`:'not started yet';
+  return`<article class="pcard" style="--c:${a.color}"><h3>${a.title}</h3><p>${P.mastered>=n?'All steps mastered':`Working on step ${P.level+1}: ${a.levels[P.level].name}`}</p><div class="meter"><i style="width:${P.mastered/n*100}%"></i></div><p class="stats">${P.mastered} of ${n} steps mastered · ${P.answered} answers · ${acc}</p><p><b>Play together:</b> ${a.tip}</p><details><summary>All steps</summary><ol>${a.levels.map((l,i)=>`<li class="${i<P.mastered?'ok':''}">${l.name}</li>`).join('')}</ol></details></article>`}).join('')}</div>
+ <section class="how"><h2>How Bright Steps teaches</h2><ul>
+ <li>A new step unlocks after 4 of 5 right on the first try, or 3 in a row on arrival, so children who already know a step move up quickly.</li>
+ <li>About 1 in 4 questions reviews an earlier step.</li>
+ <li>After a wrong answer, a spoken hint shows a strategy (sounding out, counting on, making ten), and after two misses in a row the next question gets easier.</li>
+ <li>Letters are taught by name and sound together, common letters first, with look-alikes like b/d kept apart.</li>
+ <li>In Word Builder the picture stays hidden until the word is built or read, so children decode instead of guessing.</li>
+ <li>Number Path uses a straight numbered board and has children count on from their square.</li>
+ <li>Story Math covers kindergarten (to 5) through first grade (to 10, plus doubles and making ten), and teaches subtraction as finding the missing part.</li>
+ <li>No ads, timers, streaks, purchases or outside links. Sessions end after 6 turns with a natural stopping point.</li>
+ <li>The voice is your device’s built-in speech, so letter sounds are approximate.</li></ul></section>
+ <div class="danger"><button class="btn" id="rst">Reset all progress</button><span id="rc"></span></div>`;
+ $('#back').onclick=home;
+ $('#rst').onclick=()=>{$('#rc').innerHTML='Erase all progress? <button class="btn small" id="yes">Yes, reset</button> <button class="btn small" id="no">Cancel</button>';
+  $('#yes').onclick=()=>{for(const k of KEYS)prog[k]=fresh();save();parent()};$('#no').onclick=()=>{$('#rc').innerHTML=''}};
+}
+load();home();
+}
+</script>
+</body>
+</html>

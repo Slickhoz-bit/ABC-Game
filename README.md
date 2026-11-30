@@ -1,0 +1,28 @@
+# Bright Steps
+
+A learning app for kindergarten and first grade: letters, phonics, number sense, and addition and subtraction. Every activity follows research on how young children learn these skills.
+
+| Game | What it practices |
+|---|---|
+| **Letter Lab** | Letter names and sounds together, common letters first, b/d and p/q kept apart, finger writing |
+| **Word Builder** | Building words from sounds you hear, one-letter word chains, reading words before seeing pictures |
+| **Number Path** | Quick-look dice (how many dots without counting), counting on along a straight numbered path to 10 → 100 |
+| **Story Math** | Story problems with counters and equations: adding, taking away, missing parts, counting on, doubles, making ten |
+
+Every game speaks its instructions. A child moves up a step after 4 of 5 right on the first try, older steps come back for review, and wrong answers get a spoken hint that shows a strategy. There are no ads, timers, streaks or purchases. A grown-ups area (press and hold for 2 seconds) shows progress and play-together tips.
+
+## Install on Android
+
+1. Open the **[latest release](../../releases/latest)** on your phone or tablet.
+2. Download **BrightSteps.apk** and open it.
+3. If Android asks, allow your browser to install apps, then tap **Install**.
+
+The voice is the phone's own text-to-speech engine. If you hear nothing, check that the media volume is up and that a text-to-speech engine is installed (Settings → Accessibility → Text-to-speech output). Speech Services by Google is the usual one.
+
+## How it's built
+
+- `web/index.html` — the whole app in one file. It also runs in a desktop browser.
+- `android/` — a small Android app that shows the web app full screen and connects it to Android's text-to-speech.
+- `.github/workflows/build-apk.yml` — every push to `main` builds a new APK and publishes it as a release.
+
+Progress is saved on the device only.

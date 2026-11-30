@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A chunky star on the sunny background (108dp adaptive icon, safe zone is the middle 66dp). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF6B57"
+        android:strokeColor="#1D2340"
+        android:strokeWidth="3.5"
+        android:strokeLineJoin="round"
+        android:pathData="M54,26 L61.8,42.8 L79.8,44.6 L66,56.6 L70.2,74.6 L54,65 L37.8,74.6 L42,56.6 L28.2,44.6 L46.2,42.8 Z" />
+</vector>
