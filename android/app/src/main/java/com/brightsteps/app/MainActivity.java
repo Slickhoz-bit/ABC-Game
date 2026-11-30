@@ -77,8 +77,11 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
 
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        // Inside a game, Back returns to the home screen; on the home screen it closes the app.
+        if (web == null) { super.onBackPressed(); return; }
+        web.evaluateJavascript("(window.__back && window.__back()) ? 'yes' : 'no'", value -> {
+            if (value == null || !value.contains("yes")) finish();
+        });
     }
 
     @Override

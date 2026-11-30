@@ -17,7 +17,7 @@ Every game speaks its instructions. A child moves up a step after 4 of 5 right o
 2. Download **BrightSteps.apk** and open it.
 3. If Android asks, allow your browser to install apps, then tap **Install**.
 
-The voice is the phone's own text-to-speech engine. If you hear nothing, check that the media volume is up and that a text-to-speech engine is installed (Settings → Accessibility → Text-to-speech output). Speech Services by Google is the usual one.
+Letter sounds and letter names are recorded clips built into the app. Other speech uses the phone's own text-to-speech engine. If you hear nothing, check that the media volume is up and that a text-to-speech engine is installed (Settings → Accessibility → Text-to-speech output). Speech Services by Google is the usual one.
 
 ## How it's built
 
@@ -25,4 +25,4 @@ The voice is the phone's own text-to-speech engine. If you hear nothing, check t
 - `android/` — a small Android app that shows the web app full screen and connects it to Android's text-to-speech.
 - `.github/workflows/build-apk.yml` — every push to `main` builds a new APK and publishes it as a release.
 
-Progress is saved on the device only.
+Progress is saved on the device only. Every build is signed with the same key (`android/app/brightsteps.p12`), so new versions install over old ones and keep progress. The key is in this repo, which is fine for a family app but means anyone could sign an app as "Bright Steps"; move it to a GitHub secret before sharing the app widely.

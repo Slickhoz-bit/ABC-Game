@@ -10,13 +10,26 @@ android {
         applicationId 'com.brightsteps.app'
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        // Each GitHub build gets a higher number so it installs over the last one.
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as Integer)
+        versionName "1.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+    }
+
+    // One fixed key, so new builds install as updates and keep a child's progress.
+    signingConfigs {
+        release {
+            storeFile file('brightsteps.p12')
+            storeType 'pkcs12'
+            storePassword 'brightsteps'
+            keyAlias 'brightsteps'
+            keyPassword 'brightsteps'
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
+            signingConfig signingConfigs.release
         }
     }
 
