@@ -4,6 +4,10 @@
     <!-- Only used to load the rounded fonts; the app works offline without them. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Only used when a grown-up records letter sounds in their own voice. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
     <!-- Lets the app find the phone's text-to-speech engine on Android 11+. -->
     <queries>
         <intent>
