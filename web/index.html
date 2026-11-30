@@ -60,7 +60,10 @@ h2{font-size:30px;margin:0;line-height:1.1}
 .kw{display:flex;align-items:center;gap:12px;font-size:28px}.emo{font-size:52px;line-height:1}
 .pad{position:relative;width:min(100%,360px);aspect-ratio:1;border:3px solid var(--line);border-radius:24px;background:var(--tile);touch-action:none;container-type:size;overflow:hidden}
 .pad .lines{position:absolute;inset:0;background:linear-gradient(transparent 27%,var(--soft) 27%,var(--soft) calc(27% + 2px),transparent 0,transparent 52%,color-mix(in srgb,var(--soft) 50%,transparent) 52%,color-mix(in srgb,var(--soft) 50%,transparent) calc(52% + 2px),transparent 0,transparent 77%,var(--soft) 77%,var(--soft) calc(77% + 3px),transparent 0)}
-.pad .guide{position:absolute;inset:0;display:grid;place-items:center;font-size:72cqh;line-height:1;opacity:.2;pointer-events:none}
+.pad svg.strokes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ghost path{stroke:var(--soft);opacity:.35;stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#demo path{stroke:var(--blue);stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+#demo circle{fill:var(--good)}
 .pad canvas{position:absolute;inset:0;width:100%;height:100%}
 .pic{width:140px;height:140px;border-radius:26px;background:var(--tile);border:3px dashed var(--line);display:grid;place-items:center;font-size:84px;font-weight:700;color:var(--soft)}
 .pic.shown{border-style:solid}
@@ -80,6 +83,11 @@ div.die.cover{display:grid;place-items:center;border:5px solid var(--line);borde
 .roll{font-size:30px;min-height:96px;padding:0 40px;background:var(--orange);color:#fff}
 .move{font-size:30px}.move b{font-size:48px;color:var(--orange)}
 .startpad{align-self:flex-start;border:3px solid var(--line);border-radius:14px;padding:4px 14px;font-weight:700;background:var(--tile)}.startpad.on{background:var(--orange);color:#fff}
+.board.five{grid-template-columns:repeat(5,minmax(0,1fr));max-width:440px;gap:8px}.board.five .cell{font-size:26px;border-radius:14px}
+.ov{display:flex;gap:4px;width:100%}.ov i{flex:1;height:12px;border-radius:6px;border:2px solid var(--line);background:var(--tile)}.ov i.past{background:color-mix(in srgb,var(--orange) 40%,var(--tile))}.ov i.on{background:var(--orange)}
+.dec{font-weight:700;font-size:20px}
+.gatebg{position:fixed;inset:0;background:rgba(10,14,40,.55);display:grid;place-items:center;z-index:5;padding:16px}
+.gatebox{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:22px;max-width:440px;width:100%;text-align:center;display:grid;gap:14px}
 .board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(3px,.8vw,6px);width:100%}
 .cell{aspect-ratio:1;border:2.5px solid var(--line);border-radius:10px;font:inherit;font-size:clamp(12px,2.4vw,22px);font-weight:600;display:grid;place-items:center;background:var(--tile);color:var(--ink);padding:0;cursor:pointer}
 .cell.trail{background:color-mix(in srgb,var(--orange) 30%,var(--tile))}
@@ -156,7 +164,7 @@ document.addEventListener('pointerdown',arm);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
 
 /* ---------- progress (this device only) ---------- */
-const fresh=()=>({level:0,hist:[],mastered:0,answered:0,right:0,recent:[],intro:[],writes:{},pos:0,posLevel:0});
+const fresh=()=>({weak:[],level:0,hist:[],mastered:0,answered:0,right:0,recent:[],intro:[],writes:{},pos:0,posLevel:0});
 const prog={};
 function load(){let d={};try{d=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}for(const k of KEYS)prog[k]=Object.assign(fresh(),d[k]||{})}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}}
@@ -172,6 +180,8 @@ const L={s:['sss','sun','☀️'],a:['ah','apple','🍎'],t:['tuh','tiger','🐯
 const NM={a:'ay',b:'bee',c:'see',d:'dee',e:'ee',f:'eff',g:'jee',h:'aitch',i:'eye',j:'jay',k:'kay',l:'ell',m:'em',n:'en',o:'oh',p:'pee',q:'cue',r:'are',s:'ess',t:'tee',u:'you',v:'vee',w:'double you',x:'ex',y:'why',z:'zee'};
 // common letters first so words come early; b/d and p/q kept in different groups
 const GROUPS=[['s','a','t','p'],['i','n','m','d'],['g','o','c','k'],['e','u','r','h'],['b','f','l','j'],['v','w','x','y','z','q']];
+// Stroke order for each lowercase letter, drawn on the writing lines (top 27, middle 52, base 77).
+const STROKES={"a":["M60,58 A11,12.5 0 1 0 60,71","M61,52 L61,77"],"b":["M40,27 L40,77","M40,60 Q44,52 51,52 Q62,52 62,64.5 Q62,77 51,77 Q44,77 40,70"],"c":["M59,57 A11,12.5 0 1 0 59,72"],"d":["M60,58 A11,12.5 0 1 0 60,71","M61,27 L61,77"],"e":["M39,65 L61,65 Q61,52 50,52 Q39,52 39,64.5 Q39,77 50,77 Q57,77 60,73"],"f":["M58,30 Q55,27 51,27 Q46,27 46,34 L46,77","M38,52 L56,52"],"g":["M60,58 A11,12.5 0 1 0 60,71","M61,52 L61,88 Q61,96 50,96 Q43,96 40,92"],"h":["M40,27 L40,77","M40,60 Q44,52 51,52 Q60,52 60,60 L60,77"],"i":["M50,52 L50,77","M50,40 L50,40.5"],"j":["M54,52 L54,90 Q54,97 46,97 Q41,97 39,93","M54,40 L54,40.5"],"k":["M41,27 L41,77","M59,52 L41,67","M47,62 L60,77"],"l":["M50,27 L50,77"],"m":["M34,52 L34,77","M34,59 Q37,52 42,52 Q50,52 50,59 L50,77","M50,59 Q53,52 58,52 Q66,52 66,59 L66,77"],"n":["M40,52 L40,77","M40,60 Q44,52 51,52 Q60,52 60,60 L60,77"],"o":["M57.8,55.7 A11,12.5 0 0 0 42.2,73.3 A11,12.5 0 0 0 57.8,55.7"],"p":["M40,52 L40,97","M40,60 Q44,52 51,52 Q62,52 62,64.5 Q62,77 51,77 Q44,77 40,70"],"q":["M60,58 A11,12.5 0 1 0 60,71","M61,52 L61,97"],"r":["M42,52 L42,77","M42,61 Q46,52 53,52 Q57,52 60,54"],"s":["M59,55 Q55,52 50,52 Q41,52 41,58 Q41,63 50,64.5 Q59,66 59,71 Q59,77 50,77 Q44,77 40,74"],"t":["M48,32 L48,72 Q48,77 54,77 Q57,77 59,75","M40,52 L58,52"],"u":["M40,52 L40,69 Q40,77 49,77 Q58,77 60,68","M60,52 L60,77"],"v":["M39,52 L50,77 L61,52"],"w":["M33,52 L41,77 L50,55 L59,77 L67,52"],"x":["M40,52 L60,77","M60,52 L40,77"],"y":["M39,52 L50,77","M61,52 L42,97"],"z":["M40,52 L60,52 L40,77 L60,77"]};
 const introLine=c=>['This is the letter',N(c),{pause:150},'It says',S(c),c==='x'?'like at the end of fox.':`like ${L[c][1]}.`];
 const letters={title:'Letter Lab',color:'var(--coral)',glyph:'<span class="ab">Aa</span>',hello:'Letter Lab',
  levels:GROUPS.map(g=>({name:'Letters '+g.join(' '),talk:'four new letters'})),
@@ -183,6 +193,9 @@ const letters={title:'Letter Lab',color:'var(--coral)',glyph:'<span class="ab">A
   const others=shuffle(known.filter(c=>c!==t)).slice(0,easy?1:2);
   return{type:r<.6?'sound':'name',t,opts:shuffle([t,...others]),upper:r>=.6&&Math.random()<.4};
  },
+ key:it=>it.type==='sound'||it.type==='name'?it.t:null,
+ label:k=>k,
+ fromKey(k,P,easy){const known=GROUPS.slice(0,P.level+1).flat();return{type:Math.random()<.5?'sound':'name',t:k,opts:shuffle([k,...shuffle(known.filter(c=>c!==k)).slice(0,easy?1:2)]),upper:false}},
  async render(it,st,P,my){
   if(it.type==='intro'){
    for(const c of it.letters){if(my!==token)return null;
@@ -192,7 +205,7 @@ const letters={title:'Letter Lab',color:'var(--coral)',glyph:'<span class="ab">A
    save();return null}
   if(it.type==='write'){
    const c=it.t,guide=(P.writes[c]||0)<2;
-   st.innerHTML=`<div class="pad"><div class="lines"></div><div class="guide ab" id="guide"${guide?'':' hidden'}>${c}</div><canvas id="cv" aria-label="Writing pad"></canvas></div><div class="row"><button class="btn" id="clr">Start over</button><button class="btn" id="shw">Show me</button><button class="btn go" id="ok">I wrote it!</button></div>`;
+   st.innerHTML=`<div class="pad"><div class="lines"></div><svg class="strokes" viewBox="0 0 100 100" aria-hidden="true"><g class="ghost" id="ghost"${guide?'':' style="display:none"'}>${STROKES[c].map(d=>`<path d="${d}"/>`).join('')}</g><g id="demo"></g></svg><canvas id="cv" aria-label="Writing pad"></canvas></div><div class="row"><button class="btn" id="clr">Start over</button><button class="btn" id="shw">Show me</button><button class="btn go" id="ok">I wrote it!</button></div>`;
    const cv=$('#cv'),ctx=cv.getContext('2d'),r0=cv.getBoundingClientRect(),d=devicePixelRatio||1;
    cv.width=r0.width*d;cv.height=r0.height*d;ctx.scale(d,d);ctx.lineWidth=Math.max(10,r0.width/24);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=ctx.fillStyle='#ff6b57';
    const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
@@ -201,8 +214,14 @@ const letters={title:'Letter Lab',color:'var(--coral)',glyph:'<span class="ab">A
    cv.onpointermove=e=>{if(!drawing)return;const p=pt(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p};
    cv.onpointerup=cv.onpointercancel=()=>{drawing=false};
    $('#clr').onclick=()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.restore()};
-   $('#shw').onclick=()=>{$('#guide').hidden=false;say('Here it is. Write it on top.')};
-   tell(['Write the letter',N(c),'with your finger. It says',S(c)],`Write the letter ${c} with your finger.`);
+   const demo=async()=>{const g=$('#demo');if(!g)return;g.innerHTML='';
+    for(const d of STROKES[c]){if(my!==token||!$('#demo'))return;const m=d.match(/M([\d.]+),([\d.]+)/);
+     g.insertAdjacentHTML('beforeend',`<circle cx="${m[1]}" cy="${m[2]}" r="4"/><path d="${d}" pathLength="1"/>`);
+     const p=g.lastElementChild;p.getBoundingClientRect();p.style.transition='stroke-dashoffset .9s linear';p.style.strokeDashoffset='0';await wait(1100)}
+    await wait(900);if($('#demo'))$('#demo').innerHTML=''};
+   $('#shw').onclick=()=>{$('#ghost').style.display='';say('Watch how to write it. Start at the green dot.');demo()};
+   await tell(['Write the letter',N(c),'with your finger. It says',S(c)],`Write the letter ${c} with your finger.`);
+   if(guide&&my===token){say('Watch how to write it. Start at the green dot.');await demo()}
    await new Promise(r=>$('#ok').onclick=r);if(my!==token)return null;
    P.writes[c]=(P.writes[c]||0)+1;await say(['Nice writing! You made the letter',N(c)]);return null}
   const disp=c=>it.upper?c.toUpperCase():c;st.innerHTML='';
@@ -258,6 +277,12 @@ const words={title:'Word Builder',color:'var(--blue)',glyph:'<span class="ab gw"
   if(r<.45||r>=.8){const w=pick(list);return{type:'build',w,tiles:shuffle([...w,...distract(w,list,easy?1:2)])}}
   const w=pick(list),near=shuffle(list.filter(x=>x!==w&&(x[0]===w[0]||x.slice(1)===w.slice(1)||x[1]===w[1]))),rest=shuffle(list.filter(x=>x!==w&&!near.includes(x)));
   return{type:'read',w,opts:shuffle([w,...[...near,...rest].slice(0,easy?1:2)])}},
+ key:it=>it.w?(it.type==='read'?'read:':'build:')+it.w:null,
+ label:k=>k.split(':')[1],
+ fromKey(k,P,easy){const[ty,w]=k.split(':'),list=WL.find(l=>l.includes(w))||WL.flat();
+  if(ty==='build')return{type:'build',w,tiles:shuffle([...w,...distract(w,list,easy?1:2)])};
+  const near=shuffle(list.filter(x=>x!==w&&(x[0]===w[0]||x.slice(1)===w.slice(1)||x[1]===w[1]))),rest=shuffle(list.filter(x=>x!==w&&!near.includes(x)));
+  return{type:'read',w,opts:shuffle([w,...[...near,...rest].slice(0,easy?1:2)])}},
  render:(it,st,P,my)=>it.type==='read'?readWord(it,st,my):buildWord(it,st,my)
 };
 
@@ -272,9 +297,15 @@ const numbers={title:'Number Path',color:'var(--orange)',glyph:'<span class="gn"
  async render(it,st,P,my){
   const Lv=NLV[it.lvl];if(P.posLevel!==it.lvl){P.pos=0;P.posLevel=it.lvl}
   const total=it.rolls.reduce((a,b)=>a+b,0),many=it.rolls.length>1;
-  st.innerHTML='<div class="nrow"><div class="dice" id="dice"></div><div id="dq"></div></div><div class="startpad" id="sp">Start</div><div class="board" id="bd"></div>';
+  // Phones show one stretch of ten at a time (two rows of five) so squares stay big enough for small fingers.
+  const narrow=matchMedia('(max-width:600px)').matches;
+  st.innerHTML=`<div class="nrow"><div class="dice" id="dice"></div><div id="dq"></div></div>${narrow&&Lv.end>10?'<div class="ov" id="ov"></div><div class="dec" id="dec"></div>':''}<div class="startpad" id="sp">Start</div><div class="board${narrow?' five':''}" id="bd"></div>`;
   const board=$('#bd');
-  const paint=nx=>{board.innerHTML=Array.from({length:Lv.end},(_,i)=>{const k=i+1;return`<button class="cell${k===P.pos?' on':''}${k<P.pos?' trail':''}${k===nx?' next':''}" data-k="${k}">${k}</button>`}).join('');$('#sp').classList.toggle('on',P.pos===0)};
+  const cell=k=>`<button class="cell${k===P.pos?' on':''}${k<P.pos?' trail':''}${k===nx0?' next':''}" data-k="${k}">${k}</button>`;let nx0=-1;
+  const paint=nx=>{nx0=nx;let lo=1,hi=Lv.end;
+   if(narrow){const d=Math.floor((Math.max(nx>0?nx:P.pos,1)-1)/10);lo=d*10+1;hi=Math.min(lo+9,Lv.end);
+    if($('#ov')){$('#ov').innerHTML=A(Math.ceil(Lv.end/10),0).map((_,i)=>`<i class="${i===d?'on':i<d?'past':''}"></i>`).join('');$('#dec').textContent=`${lo} to ${hi}`}}
+   board.innerHTML=A(hi-lo+1,0).map((_,i)=>cell(lo+i)).join('');$('#sp').classList.toggle('on',P.pos===0)};
   const showDice=g=>{let rem=g;$('#dice').innerHTML=it.rolls.map(n=>{const l=rem>=0&&rem<n?rem:-1;rem-=n;return dieSVG(n,l)}).join('')};
   paint(-1);
   $('#dice').innerHTML='<button class="btn roll" id="roll">Roll</button>';
@@ -293,6 +324,12 @@ const numbers={title:'Number Path',color:'var(--orange)',glyph:'<span class="gn"
   showDice(-1);
   await say(first?`Yes! You saw ${total} ${total===1?'dot':'dots'}${many?' in all':''}.`:`That's it! ${total}.`);if(my!==token)return null;
   const target=Math.min(P.pos+total,Lv.end);
+  // From the path to 20 on: predict the landing square first, then count on to check.
+  if(it.lvl>=2&&P.pos>0&&P.pos+total<=Lv.end){
+   $('#dq').innerHTML='';const ls=choiceSet($('#dq'),numOpts(target,P.pos+1,Lv.end,it.easy?2:4),x=>x,'num');
+   tell(`You're on ${P.pos}. You need to move ${total}. Where will you land?`,'Where will you land?');
+   const lf=await ask(ls,target,async()=>{await say(`Let's count on from ${P.pos}.`);for(let k=P.pos+1;k<=target;k++){if(my!==token)return;await say(String(k),1.05)}},my);
+   if(my!==token)return null;first=first&&lf;await say(lf?`Yes! ${P.pos} and ${total} more is ${target}. Let's check by counting.`:"Now let's check by counting.");if(my!==token)return null}
   $('#dq').innerHTML=`<div class="move">Move <b>${total}</b></div>`;paint(P.pos+1);
   await tell(P.pos===0?`Now move ${total}. Start at 1 and tap each square.`:`You're on ${P.pos}. Count on ${total}! Tap the next squares.`);
   await new Promise(res=>{board.onclick=e=>{const c=e.target.closest('[data-k]');if(!c||my!==token)return;const k=+c.dataset.k;
@@ -348,6 +385,9 @@ const math={title:'Story Math',color:'var(--teal)',glyph:'<span>3+2</span>',
   case 4:{const t=rr(6,10),hd=rr(2,Math.min(5,t-1));it={type:'miss',t,v:t-hd,ans:hd};break}
   default:if(Math.random()<.5){const n=rr(2,9);it={type:'dbl',a:n,b:n,ans:2*n}}else{const a=rr(7,9),b=rr(11-a,9);it={type:'ten',a,b,ans:a+b}}}
   it.T=pick(THINGS);it.opts=numOpts(it.ans,0,lvl>=5?20:10,easy?2:4);return it},
+ key:it=>JSON.stringify({type:it.type,a:it.a,b:it.b,t:it.t,v:it.v,ans:it.ans}),
+ label:k=>eqText(JSON.parse(k)).replace(' = ?',''),
+ fromKey(k,P,easy){const it=JSON.parse(k);it.T=pick(THINGS);it.opts=numOpts(it.ans,0,it.type==='dbl'||it.type==='ten'?20:10,easy?2:4);return it},
  async render(it,st,P,my){
   st.innerHTML=`<div class="story">${story(it)}</div><div class="model">${model(it)}</div><div class="eq" id="eq">${eqText(it)}</div><div id="ch"></div>`;
   if(it.type==='sub')setTimeout(()=>{[...st.querySelectorAll('.fc.a')].slice(-it.b).forEach(e=>e.classList.add('gone'))},1400);
@@ -369,12 +409,14 @@ function home(){
  app.innerHTML=`<header class="top"><div><h1>Bright Steps</h1><p class="sub">Letters, reading and math for ages 5–7</p></div><button class="btn icon" id="hear" aria-label="Hear instructions">${SPK}</button></header>
  <div class="cards">${KEYS.map(k=>{const a=ACT[k],P=prog[k],n=a.levels.length,done=P.mastered>=n;
   return`<button class="btn card" data-k="${k}" style="--c:${a.color}"><span class="glyph">${a.glyph}</span><span class="meta"><span class="ct">${a.title}</span><span class="dots" aria-label="${P.mastered} of ${n} steps done">${a.levels.map((_,i)=>`<span class="dot${i<P.mastered?' on':''}${i===P.level&&!done?' cur':''}"></span>`).join('')}</span><span class="step">${done?'Every step done!':`Step ${P.level+1}: ${a.levels[P.level].name}`}</span></span></button>`}).join('')}</div>
- <div class="foot"><button class="btn hold" id="gate"><span class="fill"></span><span>Grown-ups: press and hold</span></button></div>`;
+ <div class="foot"><button class="btn small" id="gate">Grown-ups</button></div>`;
  $('#hear').onclick=()=>say('Pick a game! Letter Lab, Word Builder, Number Path, or Story Math.');
  app.querySelector('.cards').onclick=e=>{const c=e.target.closest('[data-k]');if(c)play(c.dataset.k)};
- const g=$('#gate');let ht=0;
- g.addEventListener('pointerdown',()=>{g.classList.add('holding');ht=setTimeout(parent,2000)});
- ['pointerup','pointerleave','pointercancel'].forEach(ev=>g.addEventListener(ev,()=>{g.classList.remove('holding');clearTimeout(ht)}));
+ $('#gate').onclick=()=>{const x=rr(4,9),y=rr(4,9),ans=x*y,opts=shuffle([ans,ans+x,ans-y,ans+1]);
+  const bg=document.createElement('div');bg.className='gatebg';
+  bg.innerHTML=`<div class="gatebox" role="dialog" aria-label="Grown-ups only"><h2>Grown-ups only</h2><p>What is ${x} × ${y}?</p><div class="choices">${opts.map(o=>`<button class="btn choice num" data-v="${o}">${o}</button>`).join('')}</div><button class="btn small" id="gx">Cancel</button></div>`;
+  document.body.appendChild(bg);
+  bg.onclick=e=>{const b=e.target.closest('[data-v]');if(b&&+b.dataset.v===ans){bg.remove();parent()}else if(b||e.target.id==='gx'||e.target===bg)bg.remove()}};
 }
 function shell(n){
  app.innerHTML=`<div class="bar"><button class="btn icon" id="homeB" aria-label="Home">${HOME}</button><div class="pips" aria-label="${n} of ${ROUND} done">${A(ROUND,0).map((_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><button class="btn icon" id="again" aria-label="Hear again">${SPK}</button></div><p class="prompt" id="prompt"></p><div class="stage" id="stage"></div>`;
@@ -384,14 +426,17 @@ const levelUpReady=h=>(h.length===3&&h.every(Boolean))||(h.length>=5&&h.slice(-5
 async function play(k){
  stop();screen='play';const my=token,a=ACT[k],P=prog[k];let n=0,wrongRun=0;
  while(n<ROUND){
-  const review=!a.noReview&&P.level>0&&Math.random()<.25,lvl=review?rnd(P.level):P.level;
-  const it=a.gen(lvl,wrongRun>=2,P,review);
+  // About 3 in 10 turns revisit something this child missed; another 1 in 4 review an earlier step.
+  let it,review=false;
+  if(a.key&&P.weak.length&&Math.random()<.3){it=a.fromKey(pick(P.weak),P,wrongRun>=2);review=true}
+  else{review=!a.noReview&&P.level>0&&Math.random()<.25;it=a.gen(review?rnd(P.level):P.level,wrongRun>=2,P,review)}
   shell(n);
   const res=await a.render(it,$('#stage'),P,my);
   if(my!==token)return;
   if(it.type!=='intro')n++;
   if(res===true||res===false){
    P.answered++;if(res)P.right++;P.recent=[...P.recent,res].slice(-20);wrongRun=res?0:wrongRun+1;
+   const wk=a.key&&a.key(it);if(wk){P.weak=P.weak.filter(x=>x!==wk);if(!res)P.weak=[...P.weak,wk].slice(-10)}
    if(!review){P.hist.push(res);if(levelUpReady(P.hist)){const old=P.level;P.mastered=Math.max(P.mastered,old+1);P.hist=[];if(old<a.levels.length-1)P.level=old+1;save();await levelUp(a,P,old,n,my);if(my!==token)return}}}
   save();await wait(300);if(my!==token)return}
  shell(ROUND);const st=$('#stage');
@@ -410,14 +455,16 @@ function parent(){
  app.innerHTML=`<div class="bar"><button class="btn" id="back">← Back to games</button></div>
  <h1 style="margin-top:20px">Grown-ups</h1><p class="sub">Progress is saved in this browser on this device only. Nothing is sent anywhere.</p>
  <div class="plist">${KEYS.map(k=>{const a=ACT[k],P=prog[k],n=a.levels.length,acc=P.recent.length?`${Math.round(P.recent.filter(Boolean).length/P.recent.length*100)}% right on first try lately`:'not started yet';
-  return`<article class="pcard" style="--c:${a.color}"><h3>${a.title}</h3><p>${P.mastered>=n?'All steps mastered':`Working on step ${P.level+1}: ${a.levels[P.level].name}`}</p><div class="meter"><i style="width:${P.mastered/n*100}%"></i></div><p class="stats">${P.mastered} of ${n} steps mastered · ${P.answered} answers · ${acc}</p><p><b>Play together:</b> ${a.tip}</p><details><summary>All steps</summary><ol>${a.levels.map((l,i)=>`<li class="${i<P.mastered?'ok':''}">${l.name}</li>`).join('')}</ol></details></article>`}).join('')}</div>
+  return`<article class="pcard" style="--c:${a.color}"><h3>${a.title}</h3><p>${P.mastered>=n?'All steps mastered':`Working on step ${P.level+1}: ${a.levels[P.level].name}`}</p><div class="meter"><i style="width:${P.mastered/n*100}%"></i></div><p class="stats">${P.mastered} of ${n} steps mastered · ${P.answered} answers · ${acc}</p>${a.label&&P.weak.length?`<p><b>Extra practice on:</b> ${[...new Set(P.weak.map(a.label))].join(', ')}</p>`:''}<p><b>Play together:</b> ${a.tip}</p><details><summary>All steps</summary><ol>${a.levels.map((l,i)=>`<li class="${i<P.mastered?'ok':''}">${l.name}</li>`).join('')}</ol></details></article>`}).join('')}</div>
  <section class="how"><h2>How Bright Steps teaches</h2><ul>
  <li>A new step unlocks after 4 of 5 right on the first try, or 3 in a row on arrival, so children who already know a step move up quickly.</li>
- <li>About 1 in 4 questions reviews an earlier step.</li>
+ <li>About 1 in 4 questions reviews an earlier step, and anything your child misses comes back for extra practice until they get it right.</li>
+ <li>From the path to 20 on, Number Path asks “Where will you land?” before your child counts on to check.</li>
+ <li>Letter writing starts with an animation showing the stroke order, beginning at a green dot.</li>
  <li>After a wrong answer, a spoken hint shows a strategy (sounding out, counting on, making ten), and after two misses in a row the next question gets easier.</li>
  <li>Letters are taught by name and sound together, common letters first, with look-alikes like b/d kept apart.</li>
  <li>In Word Builder the picture stays hidden until the word is built or read, so children decode instead of guessing.</li>
- <li>Number Path uses a straight numbered board and has children count on from their square.</li>
+ <li>Number Path uses a straight numbered board and has children count on from their square. On phones it shows ten squares at a time so they're big enough to tap.</li>
  <li>Story Math covers kindergarten (to 5) through first grade (to 10, plus doubles and making ten), and teaches subtraction as finding the missing part.</li>
  <li>No ads, timers, streaks, purchases or outside links. Sessions end after 6 turns with a natural stopping point.</li>
  <li>Letter sounds and names are recorded clips; other speech uses your device’s voice.</li></ul></section>
