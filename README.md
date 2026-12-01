@@ -19,6 +19,10 @@ Every game speaks its instructions. A child moves up a step after 4 of 5 right o
 
 Letter sounds are human recordings from [Feed the Monster](https://github.com/curiouslearning/ftm-languagepacks) by Curious Learning (CC BY), used as recorded (silence trimmed, volume matched). The /s/ sound is by Michelle Hall for Phoenicia ([GLEXP-Common-Audio](https://github.com/XPRIZE/GLEXP-Common-Audio), CC BY-SA 3.0); that one clip, as filtered and level-matched here, is shared under CC BY-SA 3.0. Other speech uses the phone's own text-to-speech engine. If you hear nothing, check that the media volume is up and that a text-to-speech engine is installed (Settings → Accessibility → Text-to-speech output). Speech Services by Google is the usual one.
 
+## Updating
+
+On Android: **Grown-ups → App updates → Check for updates**. The app downloads the newest release from this repo and opens Android's installer (the first time, Android asks you to allow installs from Bright Steps). Progress is kept.
+
 ## How it's built
 
 - `web/index.html` — the whole app in one file. It also runs in a desktop browser.

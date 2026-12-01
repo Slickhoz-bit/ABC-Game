@@ -423,6 +423,7 @@ function home(){
   return`<button class="btn card" data-k="${k}" style="--c:${a.color}"><span class="glyph">${a.glyph}</span><span class="meta"><span class="ct">${a.title}</span><span class="dots" aria-label="${P.mastered} of ${n} steps done">${a.levels.map((_,i)=>`<span class="dot${i<P.mastered?' on':''}${i===P.level&&!done?' cur':''}"></span>`).join('')}</span><span class="step">${done?'Every step done!':`Step ${P.level+1}: ${a.levels[P.level].name}`}</span></span></button>`}).join('')}</div>
  <div class="foot"><button class="btn small" id="gate">Grown-ups</button></div>`;
  $('#hear').onclick=()=>say('Pick a game! Letter Lab, Word Builder, Number Path, or Story Math.');
+ if(typeof markGate==='function'&&CAN_UPDATE)markGate();
  app.querySelector('.cards').onclick=e=>{const c=e.target.closest('[data-k]');if(c)play(c.dataset.k)};
  $('#gate').onclick=()=>{const x=rr(4,9),y=rr(4,9),ans=x*y,opts=shuffle([ans,ans+x,ans-y,ans+1]);
   const bg=document.createElement('div');bg.className='gatebg';
@@ -482,8 +483,10 @@ function parent(){
  <li>Letter sounds are a real recorded voice from the Feed the Monster phonics app. Other speech uses your device’s voice. You can also record your own.</li></ul></section>
  <p class="stats" style="margin-top:20px">Letter sounds: recordings from Feed the Monster by Curious Learning (CC BY). The “s” sound is by Michelle Hall for Phoenicia (CC BY-SA 3.0).</p>
  <section class="how"><h2>Letter sounds in your voice</h2><p>If any letter still sounds off, record that letter’s sound yourself and the games will use your recording instead. ${Object.keys(VOICE).length?`You’ve recorded ${Object.keys(VOICE).length} of 26.`:''}</p><button class="btn go" id="vbtn">Record letter sounds</button></section>
+ ${CAN_UPDATE?'<section class="how"><h2>App updates</h2><p id="upd" role="status"></p><div class="row" id="updbtns" style="justify-content:flex-start"></div></section>':''}
  <div class="danger"><button class="btn" id="rst">Reset all progress</button><span id="rc"></span></div>`;
  $('#back').onclick=home;$('#vbtn').onclick=voiceScreen;
+ if(CAN_UPDATE){if(UPD.state==='checked'||UPD.state==='installing')UPD.state='idle';renderUpd();$('#updbtns').onclick=updClick}
  $('#rst').onclick=()=>{$('#rc').innerHTML='Erase all progress? <button class="btn small" id="yes">Yes, reset</button> <button class="btn small" id="no">Cancel</button>';
   $('#yes').onclick=()=>{for(const k of KEYS)prog[k]=fresh();save();parent()};$('#no').onclick=()=>{$('#rc').innerHTML=''}};
 }
@@ -534,7 +537,37 @@ function voiceScreen(){
   if(p)say(S(p.dataset.p));
   if(x){delete VOICE[x.dataset.x];saveVoice();const y=scrollY;voiceScreen();scrollTo(0,y);msg(`Back to the built-in “${x.dataset.x}” sound.`)}});
 }
+/* ---------- in-app updates (Android app only, grown-ups page) ---------- */
+const CAN_UPDATE=!!(NATIVE&&NATIVE.checkForUpdate);
+const UPD={state:'idle',info:null,timer:0};
+window.__updateInfo=info=>{UPD.info=info;if(UPD.state==='checking')UPD.state='checked';renderUpd();markGate()};
+window.__updateState=st=>{UPD.state=st.state;renderUpd()};
+const newer=()=>UPD.info&&UPD.info.ok&&UPD.info.latest>UPD.info.current&&UPD.info.url;
+function markGate(){const g=$('#gate');if(g)g.textContent=newer()?'Grown-ups · update ready':'Grown-ups'}
+function renderUpd(){
+ const msg=$('#upd'),row=$('#updbtns');if(!msg||!row)return;clearInterval(UPD.timer);
+ const cur=(UPD.info&&UPD.info.current)||NATIVE.appVersion();let text='',btns='';
+ const retry='<button class="btn" data-u="check">Try again</button><button class="btn" data-u="page">Open download page</button>';
+ switch(UPD.state){
+  case 'checking':text='Checking for updates…';break;
+  case 'downloading':text='Downloading the update…';UPD.timer=setInterval(()=>{const p=NATIVE.updateProgress();if(p>=0&&$('#upd'))$('#upd').textContent=`Downloading the update… ${p}%`},500);break;
+  case 'installing':text='Follow Android’s prompt to install the update. Bright Steps will restart, and progress is kept.';break;
+  case 'needPermission':text='Android needs your OK first: on the screen that just opened, turn on “Allow from this source”, come back here, then tap Download and install again.';btns='<button class="btn go" data-u="install">Download and install</button>';break;
+  case 'error':text='The update didn’t download. Check your internet connection and try again.';btns=retry;break;
+  default:
+   if(!UPD.info){text=`You have build ${cur}.`;btns='<button class="btn go" data-u="check">Check for updates</button>'}
+   else if(!UPD.info.ok){text='Couldn’t reach GitHub to check for updates. Make sure you’re online.';btns=retry}
+   else if(newer()){text=`Build ${UPD.info.latest} is ready. You have build ${cur}.`;btns='<button class="btn go" data-u="install">Download and install</button>'}
+   else{text=`You have the latest version (build ${cur}).`;btns='<button class="btn" data-u="check">Check again</button>'}}
+ msg.textContent=text;row.innerHTML=btns;
+}
+function updClick(e){const b=e.target.closest('[data-u]');if(!b)return;const a=b.dataset.u;
+ if(a==='check'){UPD.state='checking';UPD.info=null;renderUpd();NATIVE.checkForUpdate()}
+ else if(a==='install'&&newer()){UPD.state='downloading';renderUpd();NATIVE.installUpdate(UPD.info.url)}
+ else if(a==='page')NATIVE.openReleasesPage()}
 load();home();
+// Check quietly once when the app opens; the Grown-ups button shows when an update is ready.
+if(CAN_UPDATE)setTimeout(()=>{try{NATIVE.checkForUpdate()}catch(e){}},1500);
 }
 </script>
 </body>

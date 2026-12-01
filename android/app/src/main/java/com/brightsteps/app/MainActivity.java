@@ -26,6 +26,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private volatile boolean ready = false;
     private PermissionRequest pendingMic;
     private static final int MIC_REQUEST = 7;
+    private Updater updater;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,6 +57,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
                 });
             }
         });
+        updater = new Updater(this, web);
         web.addJavascriptInterface(new Bridge(), "AndroidTTS");
         setContentView(web);
         tts = new TextToSpeech(this, this);
@@ -110,6 +112,13 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         public void stop() {
             if (tts != null) tts.stop();
         }
+
+        // In-app updates (see Updater). The page only shows these to grown-ups.
+        @JavascriptInterface public int appVersion() { return updater.currentVersion(); }
+        @JavascriptInterface public void checkForUpdate() { updater.check(); }
+        @JavascriptInterface public void installUpdate(String url) { updater.install(url); }
+        @JavascriptInterface public int updateProgress() { return updater.progress(); }
+        @JavascriptInterface public void openReleasesPage() { updater.openReleasesPage(); }
     }
 
     @Override
@@ -130,6 +139,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     @Override
     protected void onDestroy() {
         if (tts != null) tts.shutdown();
+        if (updater != null) updater.release();
         if (web != null) web.destroy();
         super.onDestroy();
     }
