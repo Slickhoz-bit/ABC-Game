@@ -33,6 +33,7 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets
           cp web/index.html android/app/src/main/assets/index.html
+          if [ -d web/voice ]; then cp -r web/voice android/app/src/main/assets/voice; fi
 
       - name: Build APK
         working-directory: android

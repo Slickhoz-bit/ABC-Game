@@ -17,7 +17,7 @@ Every game speaks its instructions. A child moves up a step after 4 of 5 right o
 2. Download **BrightSteps.apk** and open it.
 3. If Android asks, allow your browser to install apps, then tap **Install**.
 
-Letter sounds are human recordings from [Feed the Monster](https://github.com/curiouslearning/ftm-languagepacks) by Curious Learning (CC BY), used as recorded (silence trimmed, volume matched). The /s/ sound is by Michelle Hall for Phoenicia ([GLEXP-Common-Audio](https://github.com/XPRIZE/GLEXP-Common-Audio), CC BY-SA 3.0); that one clip, as filtered and level-matched here, is shared under CC BY-SA 3.0. Other speech uses the phone's own text-to-speech engine. If you hear nothing, check that the media volume is up and that a text-to-speech engine is installed (Settings → Accessibility → Text-to-speech output). Speech Services by Google is the usual one.
+Letter sounds are human recordings from [Feed the Monster](https://github.com/curiouslearning/ftm-languagepacks) by Curious Learning (CC BY), used as recorded (silence trimmed, volume matched). The /s/ sound and the letter names are by Michelle Hall for Phoenicia ([GLEXP-Common-Audio](https://github.com/XPRIZE/GLEXP-Common-Audio), CC BY-SA 3.0); those clips, as trimmed and level-matched here, are shared under CC BY-SA 3.0. Other speech uses the phone's own text-to-speech engine. If you hear nothing, check that the media volume is up and that a text-to-speech engine is installed (Settings → Accessibility → Text-to-speech output). Speech Services by Google is the usual one.
 
 ## Updating
 
