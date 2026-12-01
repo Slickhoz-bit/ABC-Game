@@ -3,6 +3,7 @@
 
     <!-- Only used to load the rounded fonts; the app works offline without them. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Only used when a grown-up records letter sounds in their own voice. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />

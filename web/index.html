@@ -168,7 +168,7 @@ function speakText(text,rate){
  if(!speechOK)return wait(300);return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;u.lang='en-US';u.rate=rate;u.pitch=1.1;u.onend=fin;u.onerror=fin;setTimeout(fin,1500+text.length*95);speechSynthesis.speak(u)}catch(e){fin()}})}
 function hush(){sayId++;try{au.pause()}catch(e){}if(auDone)auDone();if(NATIVE){try{NATIVE.stop()}catch(e){}flushNative()}else if(speechOK)speechSynthesis.cancel()}
 // parts: a sentence, a clip from S()/N(), or {pause:ms}
-async function say(parts,rate=.85){hush();const my=sayId;for(const p of [].concat(parts)){if(my!==sayId)return;if(typeof p==='string')await speakText(p,rate);else if(p.pause)await wait(p.pause);else await playClip(p.clip);if(my!==sayId)return;await wait(80)}}
+async function say(parts,rate=.9){hush();const my=sayId;for(const p of [].concat(parts)){if(my!==sayId)return;if(typeof p==='string')await speakText(p,rate);else if(p.pause)await wait(p.pause);else await playClip(p.clip);if(my!==sayId)return;await wait(80)}}
 let instr='',idleT=0;
 const arm=()=>{clearTimeout(idleT);if(instr)idleT=setTimeout(()=>say(instr),15000)};
 function tell(spoken,shown){instr=spoken;const p=$('#prompt');if(p)p.textContent=shown||(typeof spoken==='string'?spoken:'');arm();return say(spoken)}
@@ -261,7 +261,7 @@ async function buildWord(it,st,my){
  return new Promise(res=>{
   const check=async()=>{if(boxes.some(c=>!c))return;busy=true;const els=[...st.querySelectorAll('.box')];
    if(boxes.join('')===w){els.forEach(e=>e.classList.add('good'));const p=$('#pic');p.textContent=PIC[w];p.classList.add('shown','pop');
-    await say([...sounds,{pause:250},`${w}!`],.8);if(my!==token)return;
+    await say([...sounds,{pause:250},`${w}!`],.9);if(my!==token)return;
     await say(first?pick(['You heard every sound!','Great building, sound by sound!','You worked it out!']):'You kept trying and built it!');res(first);return}
    first=false;tries++;boxes.forEach((c,i)=>{if(c!==w[i])els[i].classList.add('bad')});
    await say(['Almost! Listen to each sound.',...sounds]);if(my!==token)return;
@@ -331,7 +331,7 @@ const numbers={title:'Number Path',color:'var(--orange)',glyph:'<span class="gn"
   let first=true;
   for(;;){const b=await set.wait();if(my!==token)return null;if(+b.dataset.v===total){b.classList.add('right');break}
    first=false;b.classList.add('wrong');b.disabled=true;await say("Let's look again and count.");
-   for(let g=0;g<total;g++){if(my!==token)return null;showDice(g);await say(String(g+1),1.05)}
+   for(let g=0;g<total;g++){if(my!==token)return null;showDice(g);await say(String(g+1),.95)}
    showDice(-1);await say(`${total} dots.`)}
   showDice(-1);
   await say(first?`Yes! You saw ${total} ${total===1?'dot':'dots'}${many?' in all':''}.`:`That's it! ${total}.`);if(my!==token)return null;
@@ -340,13 +340,13 @@ const numbers={title:'Number Path',color:'var(--orange)',glyph:'<span class="gn"
   if(it.lvl>=2&&P.pos>0&&P.pos+total<=Lv.end){
    $('#dq').innerHTML='';const ls=choiceSet($('#dq'),numOpts(target,P.pos+1,Lv.end,it.easy?2:4),x=>x,'num');
    tell(`You're on ${P.pos}. You need to move ${total}. Where will you land?`,'Where will you land?');
-   const lf=await ask(ls,target,async()=>{await say(`Let's count on from ${P.pos}.`);for(let k=P.pos+1;k<=target;k++){if(my!==token)return;await say(String(k),1.05)}},my);
+   const lf=await ask(ls,target,async()=>{await say(`Let's count on from ${P.pos}.`);for(let k=P.pos+1;k<=target;k++){if(my!==token)return;await say(String(k),.95)}},my);
    if(my!==token)return null;first=first&&lf;await say(lf?`Yes! ${P.pos} and ${total} more is ${target}. Let's check by counting.`:"Now let's check by counting.");if(my!==token)return null}
   $('#dq').innerHTML=`<div class="move">Move <b>${total}</b></div>`;paint(P.pos+1);
   await tell(P.pos===0?`Now move ${total}. Start at 1 and tap each square.`:`You're on ${P.pos}. Count on ${total}! Tap the next squares.`);
   await new Promise(res=>{board.onclick=e=>{const c=e.target.closest('[data-k]');if(!c||my!==token)return;const k=+c.dataset.k;
    if(k!==P.pos+1){if(k!==P.pos)say('Tap the next square.');return}
-   P.pos=k;paint(k<target?k+1:-1);say(String(k),1.05);if(k===target){board.onclick=null;res()}}});
+   P.pos=k;paint(k<target?k+1:-1);say(String(k),.95);if(k===target){board.onclick=null;res()}}});
   await wait(600);if(my!==token)return null;
   if(target===Lv.end){await say(`You made it all the way to ${Lv.end}! Next time we start a new trip.`);P.pos=0}else await say(`You landed on ${target}!`);
   save();return first}
@@ -374,12 +374,12 @@ function model(it){const T=it.T,{a,b}=it;switch(it.type){
  default:return frames([...A(a,'a'),...A(10-a,null),...A(b,'b')],T,10)}}
 async function mathHint(it,st,my){
  const items=[...st.querySelectorAll('.fc[data-i]')];
- const lit=async(el,n)=>{el.classList.add('lit');await say(String(n),1.05);el.classList.remove('lit')};
+ const lit=async(el,n)=>{el.classList.add('lit');await say(String(n),.95);el.classList.remove('lit')};
  const run=async(list,from)=>{for(let i=0;i<list.length;i++){if(my!==token)return;await lit(list[i],from+i+1)}};
  switch(it.type){
   case'add':await say("Let's count them all.");await run(items,0);break;
   case'sub':await say("Let's count the ones that are left.");await run(items.filter(e=>!e.classList.contains('gone')),0);break;
-  case'miss':await say(`Think: ${it.v} and how many more make ${it.t}? Start at ${it.v}, and count on.`);for(let k=it.v+1;k<=it.t;k++){if(my!==token)return;await say(String(k),1.05)}await say(`We counted on ${it.ans} more.`);break;
+  case'miss':await say(`Think: ${it.v} and how many more make ${it.t}? Start at ${it.v}, and count on.`);for(let k=it.v+1;k<=it.t;k++){if(my!==token)return;await say(String(k),.95)}await say(`We counted on ${it.ans} more.`);break;
   case'on':{const bx=st.querySelector('.cbox');bx.classList.add('lit');await say(`There are ${it.a} in the box. Start at ${it.a}, then count on.`);bx.classList.remove('lit');await run(items,it.a);break}
   case'dbl':await say(`Start at ${it.a}, then count on.`);await run(items.filter(e=>e.classList.contains('b')),it.a);break;
   default:{const need=10-it.a,bs=items.filter(e=>e.classList.contains('b')),empt=[...st.querySelectorAll('.frame')[0].querySelectorAll('.fc.empty')];
@@ -483,9 +483,17 @@ function parent(){
  <li>Letter sounds are a real recorded voice from the Feed the Monster phonics app. Other speech uses your device’s voice. You can also record your own.</li></ul></section>
  <p class="stats" style="margin-top:20px">Letter sounds: recordings from Feed the Monster by Curious Learning (CC BY). The “s” sound is by Michelle Hall for Phoenicia (CC BY-SA 3.0).</p>
  <section class="how"><h2>Letter sounds in your voice</h2><p>If any letter still sounds off, record that letter’s sound yourself and the games will use your recording instead. ${Object.keys(VOICE).length?`You’ve recorded ${Object.keys(VOICE).length} of 26.`:''}</p><button class="btn go" id="vbtn">Record letter sounds</button></section>
+ ${NATIVE&&NATIVE.listVoices?'<section class="how"><h2>Phone voice</h2><p>Used for anything that isn’t pre-recorded. Pick one and tap <b>Hear it</b>. Voices marked “online” only work with internet.</p><div class="row" id="vpick" style="justify-content:flex-start"></div><div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn" id="vhear">Hear it</button><button class="btn" id="vmore">Get more voices</button></div></section>':''}
  ${CAN_UPDATE?'<section class="how"><h2>App updates</h2><p id="upd" role="status"></p><div class="row" id="updbtns" style="justify-content:flex-start"></div></section>':''}
  <div class="danger"><button class="btn" id="rst">Reset all progress</button><span id="rc"></span></div>`;
  $('#back').onclick=home;$('#vbtn').onclick=voiceScreen;
+ if(NATIVE&&NATIVE.listVoices){let vs=[];try{vs=JSON.parse(NATIVE.listVoices())}catch(e){}
+  vs.sort((a,b)=>(a.network-b.network)||(b.quality-a.quality)||a.name.localeCompare(b.name));
+  const vp=$('#vpick'),q=v=>v.quality>=500?'best quality':v.quality>=400?'high quality':'standard';
+  vp.innerHTML=vs.length?vs.map((v,i)=>`<button class="btn${v.current?' go':''}" data-vn="${v.name.replace(/[^\w.-]/g,'')}" aria-pressed="${!!v.current}">Voice ${i+1}<br><small>${v.network?'online':'on phone'} · ${q(v)}</small></button>`).join(''):'<p class="stats">No voices found yet. Tap “Get more voices”.</p>';
+  const hear=()=>{hush();NATIVE.speak('Hi! Four bugs are on the leaf. Two more crawl over. How many bugs now?',.9,'preview')};
+  vp.onclick=e=>{const b=e.target.closest('[data-vn]');if(!b)return;NATIVE.chooseVoice(b.dataset.vn);vp.querySelectorAll('[data-vn]').forEach(x=>{x.classList.toggle('go',x===b);x.setAttribute('aria-pressed',x===b)});setTimeout(hear,300)};
+  $('#vhear').onclick=hear;$('#vmore').onclick=()=>NATIVE.getMoreVoices()}
  if(CAN_UPDATE){if(UPD.state==='checked'||UPD.state==='installing')UPD.state='idle';renderUpd();$('#updbtns').onclick=updClick}
  $('#rst').onclick=()=>{$('#rc').innerHTML='Erase all progress? <button class="btn small" id="yes">Yes, reset</button> <button class="btn small" id="no">Cancel</button>';
   $('#yes').onclick=()=>{for(const k of KEYS)prog[k]=fresh();save();parent()};$('#no').onclick=()=>{$('#rc').innerHTML=''}};
