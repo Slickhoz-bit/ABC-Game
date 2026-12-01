@@ -3,6 +3,8 @@ name: Build APK
 on:
   push:
     branches: [main]
+    # Docs and tooling changes don't need a new APK (which the app would offer as an update).
+    paths-ignore: ['HANDOVER.md', 'README.md', 'tools/**']
   workflow_dispatch:
 
 permissions:

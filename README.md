@@ -29,6 +29,9 @@ On Android: **Grown-ups → App updates → Check for updates**. The app downloa
 
 ## How it's built
 
+For developers: see **[HANDOVER.md](HANDOVER.md)** for architecture, build/release, audio sources and licenses, research basis, known issues and next steps.
+
+
 - `web/index.html` — the whole app in one file. It also runs in a desktop browser.
 - `android/` — a small Android app that shows the web app full screen and connects it to Android's text-to-speech.
 - `.github/workflows/build-apk.yml` — every push to `main` builds a new APK and publishes it as a release.
