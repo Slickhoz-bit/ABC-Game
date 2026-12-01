@@ -207,6 +207,20 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             });
         }
 
+        // Printable activities: Android's print screen (print, or save as PDF).
+        @JavascriptInterface
+        public void printPage(String jobName) {
+            runOnUiThread(() -> {
+                try {
+                    android.print.PrintManager pm = (android.print.PrintManager) getSystemService(PRINT_SERVICE);
+                    String name = jobName == null ? "Bright Steps" : jobName;
+                    pm.print(name, web.createPrintDocumentAdapter(name),
+                            new android.print.PrintAttributes.Builder()
+                                    .setMediaSize(android.print.PrintAttributes.MediaSize.NA_LETTER).build());
+                } catch (Exception ignored) { }
+            });
+        }
+
         // In-app updates (see Updater). The page only shows these to grown-ups.
         @JavascriptInterface public int appVersion() { return updater.currentVersion(); }
         @JavascriptInterface public void checkForUpdate() { updater.check(); }

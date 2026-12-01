@@ -125,6 +125,30 @@ summary{cursor:pointer;font-weight:600}
 @keyframes pop{from{transform:scale(.4)}}
 .pop{animation:pop .3s}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* printable worksheets: previewed on screen at true size (816px = 8.5in), printed alone */
+.pprev{margin-top:16px;overflow:hidden}.pprev .sheet{margin:0 auto 16px;box-shadow:0 4px 0 var(--line);border:3px solid var(--line)}
+.sheet{width:816px;min-height:1056px;background:#fff;color:#14182c;padding:48px 56px;box-sizing:border-box;font-family:Fredoka,sans-serif;font-size:18px;position:relative}
+.sheet h1{font-size:34px;margin:0}.sheet h2{font-size:22px}.shead{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #14182c;padding-bottom:8px}
+.shead span{font-size:18px}.nl{display:inline-block;width:200px;border-bottom:2px solid #14182c}.kid{font-size:22px;margin:16px 0 20px}
+.sfoot{position:absolute;bottom:24px;left:56px;right:56px;font-size:12px;color:#777;margin:0}
+.sheet.key{min-height:0;padding-top:40px}.sheet.key p{font-size:18px;line-height:1.8}
+.trow{display:flex;align-items:center;gap:12px;margin:0 0 14px}.tkey{font-size:40px;width:56px;text-align:center}
+.tline{flex:1;height:104px;display:flex;align-items:flex-end;gap:16px;padding:0 10px;font-size:96px;line-height:1;
+ background:linear-gradient(#14182c,#14182c) 0 22px/100% 2px no-repeat,repeating-linear-gradient(90deg,#999 0 8px,transparent 8px 16px) 0 57px/100% 2px no-repeat,linear-gradient(#14182c,#14182c) 0 88px/100% 3px no-repeat}
+.tline span{position:relative;top:-16px}.tm{color:#14182c}.tt{color:transparent;-webkit-text-stroke:2px #9aa0b4}.tgap{flex:1}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:22px 40px}.g1{display:grid;gap:22px}.item{display:flex;align-items:center;gap:18px;min-height:110px}
+.pic2{font-size:64px;width:84px;text-align:center}.opts{display:flex;gap:22px;font-size:52px}.bank{font-size:34px;letter-spacing:.3em;border:2px dashed #999;border-radius:12px;padding:6px 14px;text-align:center}
+.wbox{display:inline-block;width:64px;height:64px;border:3px solid #14182c;border-radius:10px;vertical-align:middle;margin:0 4px}.eboxes{display:flex;gap:6px}
+.match{display:grid;grid-template-columns:auto 16px 1fr 16px auto;column-gap:14px;row-gap:34px;align-items:center}.mw{font-size:48px}.mp{font-size:60px;text-align:right}
+.mdot{width:16px;height:16px;border-radius:50%;background:#14182c}
+.pframe{display:inline-grid;grid-template-columns:repeat(5,34px);grid-auto-rows:34px;border:2px solid #14182c;margin-right:6px}.pframe span{border:1px solid #14182c;font-size:22px;display:grid;place-items:center}
+.mrow2{border-bottom:1px solid #ccc;padding:14px 0}.mrow2 p:first-child{font-size:22px}.mrow2 p{margin:4px 0}.mp2{font-size:30px;letter-spacing:2px}.mp2 s{opacity:.45}.cb{border:2px solid #14182c;border-radius:8px;padding:0 10px}.eq2{font-size:34px;font-weight:700}
+.seq{display:flex;gap:14px;align-items:center;margin:0 0 22px}.sn{display:inline-grid;place-items:center;width:64px;height:64px;font-size:30px;font-weight:600}
+.pboard{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.pboard span:last-child{background:#ffd84d}.pboard span:first-child{background:#e8f6f4}.pboard span{aspect-ratio:1;border:2px solid #14182c;display:grid;place-items:center;font-size:20px;font-weight:600}
+.small{font-size:16px;margin-top:18px}
+#printroot{display:none}
+@media print{@page{size:letter;margin:0}body{background:#fff}#app,.gatebg{display:none!important}#printroot{display:block}#printroot .sheet{zoom:1!important;border:0;box-shadow:none;margin:0;break-after:page}}
 @media(max-width:520px){.btn.icon{width:56px}.pips{gap:5px}.pips i{width:14px;height:14px}.stage{min-height:380px}.choice.letter{min-width:96px;min-height:96px;font-size:56px}.choice.num{min-width:76px;font-size:36px}}
 </style>
 </head>
@@ -502,11 +526,12 @@ function parent(){
  <li>No ads, timers, streaks, purchases or outside links. Sessions end after 6 turns with a natural stopping point.</li>
  <li>Letter sounds are a real recorded voice from the Feed the Monster phonics app. Other speech uses your device’s voice. You can also record your own.</li></ul></section>
  <p class="stats" style="margin-top:20px">Letter sounds: recordings from Feed the Monster by Curious Learning (CC BY). The “s” sound and the letter names are by Michelle Hall for Phoenicia (CC BY-SA 3.0).</p>
+ <section class="how"><h2>Printable activities</h2><p>Worksheets and a board game matched to your child’s level, to print or save as a PDF.</p><button class="btn go" id="pbtn">Make a printable</button></section>
  <section class="how"><h2>Letter sounds in your voice</h2><p>If any letter still sounds off, record that letter’s sound yourself and the games will use your recording instead. ${Object.keys(VOICE).length?`You’ve recorded ${Object.keys(VOICE).length} of 26.`:''}</p><button class="btn go" id="vbtn">Record letter sounds</button></section>
  ${NATIVE&&NATIVE.listVoices?'<section class="how"><h2>Phone voice</h2><p>Used for anything that isn’t pre-recorded. Pick one and tap <b>Hear it</b>. Voices marked “online” only work with internet.</p><div class="row" id="vpick" style="justify-content:flex-start"></div><div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn" id="vhear">Hear it</button><button class="btn" id="vmore">Get more voices</button></div></section>':''}
  ${CAN_UPDATE?'<section class="how"><h2>App updates</h2><p id="upd" role="status"></p><div class="row" id="updbtns" style="justify-content:flex-start"></div></section>':''}
  <div class="danger"><button class="btn" id="rst">Reset all progress</button><span id="rc"></span></div>`;
- $('#back').onclick=home;$('#vbtn').onclick=voiceScreen;
+ $('#back').onclick=home;$('#vbtn').onclick=voiceScreen;$('#pbtn').onclick=printScreen;
  if(NATIVE&&NATIVE.listVoices){let vs=[];try{vs=JSON.parse(NATIVE.listVoices())}catch(e){}
   vs.sort((a,b)=>(a.network-b.network)||(b.quality-a.quality)||a.name.localeCompare(b.name));
   const vp=$('#vpick'),q=v=>v.quality>=500?'best quality':v.quality>=400?'high quality':'standard';
@@ -564,6 +589,73 @@ function voiceScreen(){
  list.addEventListener('click',e=>{const p=e.target.closest('[data-p]'),x=e.target.closest('[data-x]');
   if(p)say(S(p.dataset.p));
   if(x){delete VOICE[x.dataset.x];saveVoice();const y=scrollY;voiceScreen();scrollTo(0,y);msg(`Back to the built-in “${x.dataset.x}” sound.`)}});
+}
+/* ---------- printable activities (grown-ups) ---------- */
+// Pictures for paper (no audio there), so only ones a 5-year-old would name the same way.
+const FIRST_PICS={s:[['sun','☀️'],['sock','🧦']],a:[['apple','🍎'],['ant','🐜']],t:[['tiger','🐯'],['ten','🔟']],p:[['pig','🐷'],['pen','🖊️']],n:[['nose','👃'],['nut','🥜']],
+ m:[['moon','🌙'],['mouse','🐭']],d:[['dog','🐶'],['duck','🦆']],g:[['goat','🐐'],['gift','🎁']],o:[['octopus','🐙']],c:[['cat','🐱'],['cup','☕']],k:[['key','🔑']],
+ e:[['egg','🥚'],['elephant','🐘']],u:[['umbrella','☂️']],r:[['rat','🐀'],['ring','💍']],h:[['hat','🎩'],['horse','🐴']],b:[['bus','🚌'],['bat','🦇']],
+ f:[['fish','🐟'],['fox','🦊']],l:[['lion','🦁'],['leaf','🍃']],j:[['jeans','👖']],v:[['van','🚐'],['violin','🎻']],w:[['web','🕸️'],['watch','⌚']],z:[['zebra','🦓']]};
+const PAPER_WORDS=[['cat','hat','bat','map','van','pan'],['pig','six'],['dog','fox','box'],['bug','bus','cup','sun','nut'],['hen','bed','web','ten','pen']];
+const known=l=>GROUPS.slice(0,l+1).flat();
+const box='<span class="wbox"></span>';
+const pick2=(arr,n)=>shuffle(arr).slice(0,n);
+function sheetTrace(l){const g=GROUPS[l],ls=[...g,...pick2(known(l).filter(c=>!g.includes(c)),Math.max(0,6-g.length))].slice(0,6);
+ return{kid:'Trace the gray letters. Then write your own.',body:ls.map(c=>`<div class="trow"><span class="tkey">${L[c][2]}</span><div class="tline ab"><span class="tm">${c.toUpperCase()}${c}</span>${A(3,0).map(()=>`<span class="tt">${c}</span>`).join('')}<span class="tgap"></span></div></div>`).join('')}}
+function sheetSounds(l){const ks=known(l).filter(c=>FIRST_PICS[c]);const items=shuffle(ks.flatMap(c=>FIRST_PICS[c].map(p=>[c,...p]))).slice(0,8);
+ return{kid:'Say the picture’s name. Circle the letter it starts with.',body:`<div class="g2">${items.map(([c,w,e])=>`<div class="item"><span class="pic2">${e}</span><span class="opts ab">${shuffle([c,...pick2(ks.filter(x=>x!==c),2)]).map(x=>`<span>${x}</span>`).join('')}</span></div>`).join('')}</div>`,
+ key:items.map(([c,w],i)=>`${i+1}. ${w} → ${c}`).join(' · ')}}
+function paperWords(l){let w=l<5?PAPER_WORDS[l].slice():PAPER_WORDS.flat();for(let i=l-1;w.length<6&&i>=0;i--)w=w.concat(PAPER_WORDS[i]);if(w.length<6)w=w.concat(PAPER_WORDS.flat());return[...new Set(w)]}
+function sheetBuild(l){const ws=pick2(paperWords(l),6),bank=shuffle([...new Set(ws.join(''))]);
+ return{kid:'Say the picture’s name slowly. Write one sound in each box.',body:`<p class="bank ab">${bank.join(' ')}</p><div class="g2">${ws.map(w=>`<div class="item"><span class="pic2">${PIC[w]}</span><span class="eboxes">${A(w.length,0).map(()=>box).join('')}</span></div>`).join('')}</div>`,
+ key:ws.join(', ')}}
+function sheetMatch(l){const ws=pick2(paperWords(l),6),pics=shuffle(ws);
+ return{kid:'Read each word. Draw a line to its picture.',body:`<div class="match">${ws.map((w,i)=>`<div class="mw ab">${w}</div><div class="mdot"></div><div></div><div class="mdot"></div><div class="mp">${PIC[pics[i]]}</div>`).join('')}</div>`,
+ key:ws.map(w=>`${w} → ${PIC[w]}`).join(' · ')}}
+function tenframes(n,e){const f=Math.max(1,Math.ceil(n/10));let h='';for(let k=0;k<f;k++)h+=`<span class="pframe">${A(10,0).map((_,i)=>`<span>${k*10+i<n?e:''}</span>`).join('')}</span>`;return h}
+function sheetCount(l){const hi=NLV[l].end>10?20:10,ns=A(hi>10?6:8,0).map(()=>rr(hi>10?6:1,hi)),es=['🍎','⭐','🐞','🐟','🌸','🚗'];
+ return{kid:'Count the pictures. Write the number in the box.',body:`<div class="${hi>10?'g1':'g2'}">${ns.map(n=>`<div class="item">${tenframes(n,pick(es))}${box}</div>`).join('')}</div>`,key:ns.map((n,i)=>`${i+1}. ${n}`).join(' · ')}}
+function sheetMath(l){const its=A(4,0).map(()=>math.gen(l,false));
+ const pics=it=>{const e=it.T.e,r=n=>e.repeat(n);switch(it.type){case'sub':return`${r(it.a-it.b)}<s>${r(it.b)}</s>`;case'miss':return`${r(it.v)} + 🍃`;case'on':return`<b class="cb">${it.a}</b> ${r(it.b)}`;default:return`${r(it.a)} + ${r(it.b)}`}};
+ return{kid:'Read the story (or have a grown-up read it). Use the pictures. Write the answer in the box.',body:its.map((it,i)=>`<div class="mrow2"><p>${i+1}. ${story(it)}</p><p class="mp2">${pics(it)}</p><p class="eq2">${eqText(it).replace('?',box)}</p></div>`).join(''),
+ key:its.map((it,i)=>`${i+1}. ${it.ans}`).join(' · ')}}
+function sheetMissing(l){const hi=[10,10,20,30,50,100][l],rows=A(8,0).map(()=>{const st=rr(1,Math.max(1,hi-5)),seq=A(6,0).map((_,i)=>st+i),blank=new Set(pick2([1,2,3,4,5],l<2?1:2));return seq.map((n,i)=>blank.has(i)?null:n)});
+ const ans=rows.map((r,i)=>{const s=r.find(x=>x!==null),off=r.indexOf(s);return`${i+1}. `+r.map((x,j)=>x===null?s-off+j:null).filter(x=>x!==null).join(', ')});
+ return{kid:'Count. Write the missing numbers.',body:rows.map(r=>`<div class="seq">${r.map(n=>n===null?box:`<span class="sn">${n}</span>`).join('')}</div>`).join(''),key:ans.join(' · ')}}
+function sheetBoard(l){const end=Math.min(50,Math.max(20,NLV[l].end));
+ return{kid:'A game for two. Roll, then count on: “I’m on 5… 6, 7, 8!” First to the end wins.',body:`<p class="small"><b>START</b> here ↓ and finish on the yellow square.</p><div class="pboard">${A(end,0).map((_,i)=>`<span>${i+1}</span>`).join('')}</div><p class="small">You need: one die (or a paper spinner with 1–3 for younger players) and a coin or button for each player. Start before square 1. Say each number out loud as you move.</p>`}}
+const SHEETS=[
+ ['trace','Letter tracing','letters','Trace, then write the letters your child is learning.',sheetTrace],
+ ['sounds','First sounds','letters','Circle the letter each picture starts with.',sheetSounds],
+ ['build','Build the word','words','Write one sound in each box for each picture.',sheetBuild],
+ ['read','Read and match','words','Read each word and draw a line to its picture.',sheetMatch],
+ ['count','Count and write','numbers','Count the pictures in ten-frames and write the number.',sheetCount],
+ ['missing','Missing numbers','numbers','Fill in the missing numbers in each row.',sheetMissing],
+ ['board','Number path game','numbers','A straight-path board game to play together.',sheetBoard],
+ ['math','Story math','math','Picture story problems for adding and taking away.',sheetMath]];
+let PNAME='';try{PNAME=localStorage.getItem('bright-steps-name')||''}catch(e){}
+function sheetHTML(def,l){const [id,title,area,,make]=def,s=make(l);
+ const page=`<div class="sheet"><div class="shead"><h1>${title}</h1><span>Name: <b>${PNAME?PNAME.replace(/[<>&"]/g,''):'<i class="nl"></i>'}</b></span></div><p class="kid">${s.kid}</p>${s.body}<p class="sfoot">Bright Steps · ${ACT[area].levels[l].name}</p></div>`;
+ return page+(s.key?`<div class="sheet key"><h2>Answers for grown-ups: ${title}</h2><p>${s.key}</p></div>`:'')}
+function printScreen(){
+ stop();screen='voice';let cur=SHEETS[0],lvl=null,html='';
+ app.innerHTML=`<div class="bar"><button class="btn" id="pback">← Grown-ups</button></div><h1 style="margin-top:20px">Printable activities</h1>
+ <p class="sub">Pick an activity. It uses your child’s current level; change it if you like. Tap <b>New version</b> for a fresh sheet, then <b>Print</b> (you can also save it as a PDF).</p>
+ <div class="plist" id="ptypes">${SHEETS.map((s,i)=>`<button class="btn pcard" style="--c:${ACT[s[2]].color};text-align:left" data-i="${i}"><b>${s[1]}</b><br><small>${s[3]}</small></button>`).join('')}</div>
+ <div class="how"><div class="row" style="justify-content:flex-start;align-items:center"><label>Level <select id="plvl" class="btn small"></select></label><label>Child’s name <input id="pname" class="btn small" style="width:10em" maxlength="24"></label></div>
+ <div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn" id="pnew">New version</button><button class="btn go" id="pprint">Print</button></div><p id="pmsg" class="stats" role="status"></p></div>
+ <div class="pprev" id="pprev"></div>`;
+ const draw=()=>{const P=prog[cur[2]],n=ACT[cur[2]].levels.length;if(lvl===null)lvl=Math.min(P.level,n-1);
+  $('#plvl').innerHTML=ACT[cur[2]].levels.map((x,i)=>`<option value="${i}"${i===lvl?' selected':''}>${x.name}</option>`).join('');
+  app.querySelectorAll('#ptypes [data-i]').forEach(b=>b.classList.toggle('go',SHEETS[+b.dataset.i]===cur));
+  html=sheetHTML(cur,lvl);$('#pprev').innerHTML=html;fit()};
+ const fit=()=>{const w=$('#pprev').clientWidth;app.querySelectorAll('#pprev .sheet').forEach(s=>s.style.zoom=Math.min(1,(w-4)/816))};
+ $('#pback').onclick=parent;$('#ptypes').onclick=e=>{const b=e.target.closest('[data-i]');if(b){cur=SHEETS[+b.dataset.i];lvl=null;draw()}};
+ $('#plvl').onchange=e=>{lvl=+e.target.value;draw()};$('#pnew').onclick=draw;
+ $('#pname').value=PNAME;$('#pname').oninput=e=>{PNAME=e.target.value;try{localStorage.setItem('bright-steps-name',PNAME)}catch(_){}};$('#pname').onchange=draw;
+ $('#pprint').onclick=()=>{let root=$('#printroot');if(!root){root=document.createElement('div');root.id='printroot';document.body.appendChild(root)}root.innerHTML=html;
+  if(NATIVE&&NATIVE.printPage){NATIVE.printPage('Bright Steps – '+cur[1])}else{try{window.print()}catch(e){$('#pmsg').textContent='Printing isn’t available here. Use the Android app.'}}};
+ draw();
 }
 /* ---------- in-app updates (Android app only, grown-ups page) ---------- */
 const CAN_UPDATE=!!(NATIVE&&NATIVE.checkForUpdate);
