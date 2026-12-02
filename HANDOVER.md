@@ -12,6 +12,7 @@ Status as of build 16 (30 Nov 2026): all four games, recorded letter sounds and 
 |---|---|
 | **Letter Lab** | Letter name and sound taught together, in 6 groups (`s a t p` / `i n m d` / `g o c k` / `e u r h` / `b f l j` / `v w x y z q`). Common letters come first; b/d and p/q are in different groups. Pick-the-letter by sound or by name, finger writing with a stroke-order demo (green start dot), and a faint guide on the first two tries. |
 | **Word Builder** | Short-vowel CVC words (a, i, o, u, e, then mixed). Three task types: build the word you hear in sound boxes, change one letter (cat → hat), and read a word then pick its picture. The picture stays hidden until the word is decoded. |
+| **Sound Teams** | Letter teams and patterns in phonics order: ck → sh/ch/th → blends at the start → blends at the end → magic e (with cap→cape contrast; the child places the silent e) → vowel teams ee/oa/ai. Teams fill one sound box; each blend letter gets its own box. Tasks: meet the team, which-letters-make-this-sound (practice only, not counted for leveling), build the word from its spoken name only, read and pick the picture (wrong choices look like the word: goat/boat). Words are written as sound units in `TL` (e.g. `sh.i.p`, `c.a~.k+e`). Long vowels and oa/ai use the letter-name recordings. |
 | **Number Path** | Straight numbered path (to 10, 20, 30, 50, 100). Quick-look dice (subitizing), then the child taps squares while counting on from their own square. From the path to 20, "Where will you land?" comes before counting. On phones it shows 10 squares at a time. |
 | **Story Math** | Spoken story problems with ten-frames and the equation shown together: add to 5, take away, missing part (subtraction as "how many are hiding?"), counting on to 10, missing part to 10, doubles and make-ten to 20. Hints show a strategy (count all, count on, make ten). |
 | **Across the app** | 6-turn rounds with a natural stopping point. Level-up after 4 of 5 right on the first try (3 in a row on arrival). About 1 in 4 turns reviews an earlier step; missed items come back about 3 turns in 10 until right. After two misses in a row, the next item is easier. Effort/strategy praise. No ads, timers, streaks or purchases. |
@@ -134,6 +135,8 @@ README.md                 Short user-facing readme with install steps and credit
 | Letter sounds a–z (except s, f, h, x as noted) | Feed the Monster, Curious Learning: [`ftm-languagepacks/USENGLISH/sounds/letters`](https://github.com/curiouslearning/ftm-languagepacks). Human, US English. Used as recorded: silence trimmed, peak-normalised, 22,050 Hz WAV. `q` uses `qu.WAV`. | CC BY (per the FeedTheMonsterJS README); repo LICENSE is BSD-2. Credit "Curious Learning" (shown in the grown-ups area and README). |
 | f, h, x | Same FTM recordings, background hiss removed (expander), set 12–15 dB below the vowels | same |
 | s | Michelle Hall for Phoenicia: [`GLEXP-Common-Audio/letters/en_us/s-phoneme.ogg`](https://github.com/XPRIZE/GLEXP-Common-Audio). FTM's /s/ was close to white noise ("burst pipe"). High-pass 2.5 kHz, low-pass 9.5 kHz, 14 dB below the vowels. | **CC BY-SA 3.0**: credit Michelle Hall / Phoenicia; this file and edits of it stay CC BY-SA. |
+| Team sounds sh, ch, ee | Feed the Monster `sh.wav`, `ch.wav`, `ee.wav` (sh softened like s) | CC BY, credit Curious Learning |
+| Team sound th (voiceless) | onebillion onecourse `is_th.m4a` (UK voice; a sound that doesn't vary by accent), filtered and level-matched | Repo is Apache 2.0, but the license isn't explicit for the audio. Replace it if the app is distributed widely. |
 | Letter names a–z | Michelle Hall / Phoenicia `{a..z}-name.ogg` | **CC BY-SA 3.0** (same) |
 | Narration (instructions, stories, praise, numbers) | Kokoro-82M (kokoro-onnx, int8 model from `thewh1teagle/kokoro-onnx` GitHub release `model-files-v1.0`), voice `af_heart`, speed 0.95. Ogg Opus 24 kbps. | Apache 2.0 (model) |
 | Fonts | Fredoka, Andika (Google Fonts, subsetted) | SIL OFL 1.1 |
@@ -141,6 +144,7 @@ README.md                 Short user-facing readme with install steps and credit
 Scripts (in `tools/audio/`):
 - **`letter_sounds.py FTM_REPO PHOEN_REPO [--write]`** rebuilds every letter sound and name in `CLIPS` from the two source repos, exactly as shipped. Run it without `--write` first for a dry run.
 - **`fix_fricative.py`** has the filtering and level-matching used for s/f/h/x.
+- **Sound Teams sentences** were added to `sentences.json` directly (build 18); `inventory.py` doesn't generate them yet.
 - **`inventory.py` → `sentences.py`** lists every spoken sentence the app can say and writes `sentences.json` (2,213 sentences). **The templates are copied by hand from index.html: if you change any spoken text, update `inventory.py` too.**
 - **`render_narration.py PART NPARTS`** renders the clips with Kokoro (set `KOKORO_DIR` to the folder with `kokoro.onnx` and `voices.bin`).
   - Clip file names are a hash of voice + speed + text, so only changed sentences produce new files.
@@ -229,7 +233,8 @@ Five research reports shaped the design. The main points and sources:
 
 ## 10. Suggested next steps
 
-1. **First-grade reading content:** digraphs (sh/ch/th/ck), blends, silent-e, vowel teams; heart words with the tricky letters marked; short decodable stories with synced word highlighting. FTM's language pack already has blend and rime recordings (`sh.wav`, `bl.wav`, `ap.WAV`, …).
+1. **Sound Teams, next:** word chains and minimal pairs (fog→frog, ship→chip, cap→cape, cot→coat); voiced th (this, that), wh, ng/nk; ai/ay, ee/ea, oa/ow; short decodable sentences with a few heart words; a cumulative review mixing in CVC words. Sources: UFLI scope and sequence, IES Rec. 3, McCandliss et al. 2003.
+2. **First-grade reading content:** digraphs (sh/ch/th/ck), blends, silent-e, vowel teams; heart words with the tricky letters marked; short decodable stories with synced word highlighting. FTM's language pack already has blend and rime recordings (`sh.wav`, `bl.wav`, `ap.WAV`, …).
 2. **First-grade math:** teen numbers as 10 + n, comparing (more/less, >, <), +0/+1 fact families, compare-type word problems.
 3. **Letters from the child's name:** practise those first (research-backed).
 4. **Optional progress export/backup:** for example, a code or file in the grown-ups area.
@@ -254,3 +259,5 @@ Five research reports shaped the design. The main points and sources:
 | 14 | Human letter names (Phoenicia) |
 | 15 | Printable activities |
 | 16 | Pre-recorded Kokoro narration |
+| 17 | Same app (docs-only change triggered a build) |
+| 18 | Sound Teams game; build prompts say only the whole word and "Help me sound it out" no longer counts as first try (also in Word Builder) |
