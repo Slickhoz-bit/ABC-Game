@@ -22,6 +22,19 @@ The research behind these choices is in section 8.
 
 ---
 
+## 1b. Two apps in one (build 20)
+The start screen offers **Bright Steps K** (yellow) and **Bright Steps 1** (blue). The editions are configured in `ED` near the top of the script.
+
+| Edition | Games | Steps used |
+|---|---|---|
+| K | Letter Lab, Word Builder, Number Path, Story Math | Number Path 1–4 (to 30); Story Math 1–5 (to 10) |
+| 1 | Word Builder (review), Number Path, Story Math, Sound Teams | Number Path 3–6 (20 to 100); Story Math 4–6 (counting on, missing parts, doubles and make ten) |
+
+- **Separate progress:** K uses `bright-steps-v1`, so pre-split progress lives there; Grade 1 uses `bright-steps-g1-v1`.
+- **Levels stay in range:** `edMin` and `edMax` keep each game inside its grade's steps.
+- **Navigation:** "Change app" and the Back button return to the start screen.
+- **Principle:** the app encourages reading with a parent or sibling and never replaces it. The start screen says so, and new reading features should invite a grown-up in.
+
 ## 2. Repository layout
 
 ```
@@ -260,5 +273,6 @@ Five research reports shaped the design. The main points and sources:
 | 15 | Printable activities |
 | 16 | Pre-recorded Kokoro narration |
 | 17 | Same app (docs-only change triggered a build) |
+| 20 | Start screen: Bright Steps K and Bright Steps 1 in one app, separate progress and look |
 | 19 | Sound Teams moved to the bottom of the home screen (below the two math games) |
 | 18 | Sound Teams game; build prompts say only the whole word and "Help me sound it out" no longer counts as first try (also in Word Builder) |

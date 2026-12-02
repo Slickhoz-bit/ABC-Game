@@ -17,6 +17,7 @@
 --bg:light-dark(#ffd84d,#141c44);--card:light-dark(#ffffff,#222c66);--ink:light-dark(#1d2340,#fff4d4);
 --soft:light-dark(#4f5574,#c6cbec);--line:light-dark(#1d2340,#060a22);--tile:light-dark(#fff6d6,#18215a);
 --coral:#ff6b57;--blue:#3a5bd9;--orange:#f28c00;--teal:#12968a;--good:#12968a;--bad:light-dark(#ffd0c8,#6a2b33)}
+:root[data-ed="1"]{--bg:light-dark(#8fd3ff,#0f2a4d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Fredoka,ui-rounded,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -71,7 +72,7 @@ h2{font-size:30px;margin:0;line-height:1.1}
 .box.tail{border-style:dotted;color:var(--soft);cursor:default}.tile.two{min-width:110px;font-size:44px}
 .word .team{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:10px}.silent{color:var(--soft);opacity:.6;margin-left:.04em}
 .bigl .sep{color:var(--soft);margin:0 .08em;font-size:.6em}
-.cards>.card:last-child:nth-child(odd){grid-column:1/-1}
+.cards>.card:last-child:nth-child(odd){grid-column:1/-1}.eds{grid-template-columns:1fr}.eds .glyph{font-size:clamp(70px,16vw,120px)}.foot.row{gap:14px}
 .box{width:clamp(78px,18vw,112px);aspect-ratio:1;border:3px dashed var(--line);border-radius:20px;background:transparent;color:var(--ink);font-size:clamp(48px,11vw,76px);display:grid;place-items:center;padding:0;cursor:pointer}
 .box.full{border-style:solid;background:var(--tile)}.box.bad{background:var(--bad)}.box.good{background:var(--good);color:#fff}
 .tiles{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;min-height:90px}
@@ -169,7 +170,16 @@ const rr=(a,b)=>a+rnd(b-a+1);
 const pick=a=>a[rnd(a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const ROUND=6, KEY='bright-steps-v1', KEYS=['letters','words','numbers','math','teams'];
+const ROUND=6;
+// Two apps in one: the start screen picks Bright Steps K or Bright Steps 1. Each has its own games, look and saved progress.
+// range = the steps of each game that belong to that grade (a game starts at its first step and ends at its last).
+const ED={
+ k:{title:'Bright Steps K',grade:'Kindergarten',sub:'Letters, first words, counting and adding',key:'bright-steps-v1',games:['letters','words','numbers','math'],
+  range:{letters:[0,5],words:[0,5],numbers:[0,3],math:[0,4]},pick:'Pick a game! Letter Lab, Word Builder, Number Path, or Story Math.'},
+ 1:{title:'Bright Steps 1',grade:'First grade',sub:'Letter teams, reading, numbers to 100 and story math',key:'bright-steps-g1-v1',games:['words','numbers','math','teams'],
+  range:{words:[0,5],numbers:[2,5],math:[3,5],teams:[0,5]},pick:'Pick a game! Word Builder, Number Path, Story Math, or Sound Teams.'}};
+let EDN='k',KEY=ED.k.key,KEYS=ED.k.games;
+const edMin=k=>(ED[EDN].range[k]||[0,99])[0],edMax=k=>(ED[EDN].range[k]||[0,99])[1];
 const SPK='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
 const HOME='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg>';
 const STAR='<svg class="star pop" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l13 28 30 3-23 20 7 30-27-16-27 16 7-30L7 37l30-3z" fill="#ffd84d" stroke="#1d2340" stroke-width="5" stroke-linejoin="round"/></svg>';
@@ -226,7 +236,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
 /* ---------- progress (this device only) ---------- */
 const fresh=()=>({weak:[],level:0,hist:[],mastered:0,answered:0,right:0,recent:[],intro:[],writes:{},pos:0,posLevel:0});
 const prog={};
-function load(){let d={};try{d=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}for(const k of KEYS)prog[k]=Object.assign(fresh(),d[k]||{})}
+function load(){let d={};try{d=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+ for(const k of Object.keys(ACT)){const P=prog[k]=Object.assign(fresh(),d[k]||{});
+  // keep each game inside this grade's steps
+  if(P.level<edMin(k)){P.level=edMin(k);P.mastered=Math.max(P.mastered,edMin(k));P.hist=[]}
+  if(P.level>edMax(k))P.level=edMax(k)}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}}
 
 /* ---------- shared bits ---------- */
@@ -557,15 +571,24 @@ const ACT={letters,words,teams,numbers,math};
 
 /* ---------- screens ---------- */
 let token=0,screen='home';
-window.__back=()=>{if(screen==='home')return false;if(screen==='voice')parent();else home();return true};
+window.__back=()=>{if(screen==='splash')return false;if(screen==='home')splash();else if(screen==='voice')parent();else home();return true};
+function useEdition(e){EDN=e;KEY=ED[e].key;KEYS=ED[e].games;for(const k in prog)delete prog[k];load();
+ document.documentElement.setAttribute('data-ed',e);try{localStorage.setItem('bright-steps-edition',e)}catch(_){}}
+function splash(){
+ stop();screen='splash';document.documentElement.removeAttribute('data-ed');let last='k';try{last=localStorage.getItem('bright-steps-edition')||'k'}catch(e){}
+ app.innerHTML=`<header class="top"><div><h1>Bright Steps</h1><p class="sub">Who’s learning today?</p></div></header>
+ <div class="cards eds">${['k','1'].map(e=>`<button class="btn card" data-e="${e}" style="--c:${e==='k'?'#f28c00':'#3a5bd9'}"><span class="glyph">${e==='k'?'K':'1'}</span><span class="meta"><span class="ct">${ED[e].title}</span><span class="step">${ED[e].grade} · ${ED[e].sub}${last===e?' · <b>last used</b>':''}</span></span></button>`).join('')}</div>
+ <p class="note">Reading together matters most. Bright Steps is practice to share, not a replacement for reading with a parent, grandparent or older sibling.</p>`;
+ app.querySelector('.eds').onclick=e=>{const c=e.target.closest('[data-e]');if(c){useEdition(c.dataset.e);home()}}}
 const stop=()=>{token++;instr='';clearTimeout(idleT);hush()};
 function home(){
  stop();screen='home';
- app.innerHTML=`<header class="top"><div><h1>Bright Steps</h1><p class="sub">Letters, reading and math for ages 5–7</p></div><button class="btn icon" id="hear" aria-label="Hear instructions">${SPK}</button></header>
- <div class="cards">${KEYS.map(k=>{const a=ACT[k],P=prog[k],n=a.levels.length,done=P.mastered>=n;
-  return`<button class="btn card" data-k="${k}" style="--c:${a.color}"><span class="glyph">${a.glyph}</span><span class="meta"><span class="ct">${a.title}</span><span class="dots" aria-label="${P.mastered} of ${n} steps done">${a.levels.map((_,i)=>`<span class="dot${i<P.mastered?' on':''}${i===P.level&&!done?' cur':''}"></span>`).join('')}</span><span class="step">${done?'Every step done!':`Step ${P.level+1}: ${a.levels[P.level].name}`}</span></span></button>`}).join('')}</div>
- <div class="foot"><button class="btn small" id="gate">Grown-ups</button></div>`;
- $('#hear').onclick=()=>say('Pick a game! Letter Lab, Word Builder, Number Path, Story Math, or Sound Teams.');
+ app.innerHTML=`<header class="top"><div><h1>${ED[EDN].title}</h1><p class="sub">${ED[EDN].grade}: ${ED[EDN].sub}</p></div><button class="btn icon" id="hear" aria-label="Hear instructions">${SPK}</button></header>
+ <div class="cards">${KEYS.map(k=>{const a=ACT[k],P=prog[k],lo=edMin(k),hi=edMax(k),n=hi-lo+1,done=P.mastered>hi;
+  return`<button class="btn card" data-k="${k}" style="--c:${a.color}"><span class="glyph">${a.glyph}</span><span class="meta"><span class="ct">${a.title}</span><span class="dots" aria-label="${Math.max(0,Math.min(P.mastered,hi+1)-lo)} of ${n} steps done">${a.levels.slice(lo,hi+1).map((_,j)=>{const i=lo+j;return`<span class="dot${i<P.mastered?' on':''}${i===P.level&&!done?' cur':''}"></span>`}).join('')}</span><span class="step">${done?'Every step done!':`Step ${P.level+1}: ${a.levels[P.level].name}`}</span></span></button>`}).join('')}</div>
+ <div class="foot row"><button class="btn small" id="swap">Change app</button><button class="btn small" id="gate">Grown-ups</button></div>`;
+ $('#swap').onclick=splash;
+ $('#hear').onclick=()=>say(ED[EDN].pick);
  if(typeof markGate==='function'&&CAN_UPDATE)markGate();
  app.querySelector('.cards').onclick=e=>{const c=e.target.closest('[data-k]');if(c)play(c.dataset.k)};
  $('#gate').onclick=()=>{const x=rr(4,9),y=rr(4,9),ans=x*y,opts=shuffle([ans,ans+x,ans-y,ans+1]);
@@ -585,7 +608,7 @@ async function play(k){
   // About 3 in 10 turns revisit something this child missed; another 1 in 4 review an earlier step.
   let it,review=false;
   if(a.key&&P.weak.length&&Math.random()<.3){it=a.fromKey(pick(P.weak),P,wrongRun>=2);review=true}
-  else{review=!a.noReview&&P.level>0&&Math.random()<.25;it=a.gen(review?rnd(P.level):P.level,wrongRun>=2,P,review)}
+  else{review=!a.noReview&&P.level>edMin(k)&&Math.random()<.25;it=a.gen(review?edMin(k)+rnd(P.level-edMin(k)):P.level,wrongRun>=2,P,review)}
   shell(n);
   const res=await a.render(it,$('#stage'),P,my);
   if(my!==token)return;
@@ -593,15 +616,15 @@ async function play(k){
   if(res===true||res===false){
    P.answered++;if(res)P.right++;P.recent=[...P.recent,res].slice(-20);wrongRun=res?0:wrongRun+1;
    const wk=a.key&&a.key(it);if(wk){P.weak=P.weak.filter(x=>x!==wk);if(!res)P.weak=[...P.weak,wk].slice(-10)}
-   if(!review){P.hist.push(res);if(levelUpReady(P.hist)){const old=P.level;P.mastered=Math.max(P.mastered,old+1);P.hist=[];if(old<a.levels.length-1)P.level=old+1;save();await levelUp(a,P,old,n,my);if(my!==token)return}}}
+   if(!review){P.hist.push(res);if(levelUpReady(P.hist)){const old=P.level;P.mastered=Math.max(P.mastered,old+1);P.hist=[];if(old<edMax(k))P.level=old+1;save();await levelUp(a,P,old,n,my,k);if(my!==token)return}}}
   save();await wait(300);if(my!==token)return}
  shell(ROUND);const st=$('#stage');
  st.innerHTML=`${STAR}<h2>Great practicing!</h2><p class="big">You can play again or take a break.</p><div class="row"><button class="btn go" id="pa">Play again</button><button class="btn" id="hm">Home</button></div>`;
  $('#pa').onclick=()=>play(k);$('#hm').onclick=home;
  tell('Great practicing! You can play again, or take a break.','Great practicing!');
 }
-async function levelUp(a,P,old,n,my){
- shell(n);const all=P.mastered>=a.levels.length,st=$('#stage');
+async function levelUp(a,P,old,n,my,k){
+ shell(n);const all=P.mastered>edMax(k),st=$('#stage');
  st.innerHTML=`${STAR}<h2>Step complete!</h2><p class="big">${a.levels[old].name}</p><p>${all?'You finished every step. Keep practicing!':`Next: ${a.levels[P.level].name}`}</p><button class="btn go" id="nx">Keep going</button>`;
  tell(all?'You worked hard and finished every step! Amazing.':`You worked hard and finished a step! Next up: ${a.levels[P.level].talk}.`,'Step complete!');
  await new Promise(r=>$('#nx').onclick=r);
@@ -737,10 +760,10 @@ function sheetHTML(def,l){const [id,title,area,,make]=def,s=make(l);
  const page=`<div class="sheet"><div class="shead"><h1>${title}</h1><span>Name: <b>${PNAME?PNAME.replace(/[<>&"]/g,''):'<i class="nl"></i>'}</b></span></div><p class="kid">${s.kid}</p>${s.body}<p class="sfoot">Bright Steps · ${ACT[area].levels[l].name}</p></div>`;
  return page+(s.key?`<div class="sheet key"><h2>Answers for grown-ups: ${title}</h2><p>${s.key}</p></div>`:'')}
 function printScreen(){
- stop();screen='voice';let cur=SHEETS[0],lvl=null,html='';
+ stop();screen='voice';let cur=SHEETS.find(x=>KEYS.includes(x[2])),lvl=null,html='';
  app.innerHTML=`<div class="bar"><button class="btn" id="pback">← Grown-ups</button></div><h1 style="margin-top:20px">Printable activities</h1>
  <p class="sub">Pick an activity. It uses your child’s current level; change it if you like. Tap <b>New version</b> for a fresh sheet, then <b>Print</b> (you can also save it as a PDF).</p>
- <div class="plist" id="ptypes">${SHEETS.map((s,i)=>`<button class="btn pcard" style="--c:${ACT[s[2]].color};text-align:left" data-i="${i}"><b>${s[1]}</b><br><small>${s[3]}</small></button>`).join('')}</div>
+ <div class="plist" id="ptypes">${SHEETS.map((s,i)=>!KEYS.includes(s[2])?'':`<button class="btn pcard" style="--c:${ACT[s[2]].color};text-align:left" data-i="${i}"><b>${s[1]}</b><br><small>${s[3]}</small></button>`).join('')}</div>
  <div class="how"><div class="row" style="justify-content:flex-start;align-items:center"><label>Level <select id="plvl" class="btn small"></select></label><label>Child’s name <input id="pname" class="btn small" style="width:10em" maxlength="24"></label></div>
  <div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn" id="pnew">New version</button><button class="btn go" id="pprint">Print</button></div><p id="pmsg" class="stats" role="status"></p></div>
  <div class="pprev" id="pprev"></div>`;
@@ -784,7 +807,7 @@ function updClick(e){const b=e.target.closest('[data-u]');if(!b)return;const a=b
  if(a==='check'){UPD.state='checking';UPD.info=null;renderUpd();NATIVE.checkForUpdate()}
  else if(a==='install'&&newer()){UPD.state='downloading';renderUpd();NATIVE.installUpdate(UPD.info.url)}
  else if(a==='page')NATIVE.openReleasesPage()}
-load();home();
+useEdition((()=>{try{return localStorage.getItem('bright-steps-edition')||'k'}catch(e){return 'k'}})());splash();
 // Check quietly once when the app opens; the Grown-ups button shows when an update is ready.
 if(CAN_UPDATE)setTimeout(()=>{try{NATIVE.checkForUpdate()}catch(e){}},1500);
 }
