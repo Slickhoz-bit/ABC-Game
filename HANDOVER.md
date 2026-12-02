@@ -2,7 +2,7 @@
 
 Bright Steps is a learning app for kindergarten and first grade: letters, phonics, number sense, and addition and subtraction. It ships as an Android APK, built automatically on every push to `main`. This document covers what's built, how it works, how to build and release it, where every sound came from, why it was designed this way, and what's left to do.
 
-Status as of build 16 (30 Nov 2026): all four games, recorded letter sounds and names, pre-recorded narration, printable worksheets and in-app updates are working. The parent tested build 16 on a phone and reported that it "sounds and looks great".
+Status as of build 16 (30 Nov 2026): all five games, recorded letter sounds and names, pre-recorded narration, printable worksheets and in-app updates are working. The parent tested build 16 on a phone and reported that it "sounds and looks great".
 
 ---
 
@@ -260,4 +260,5 @@ Five research reports shaped the design. The main points and sources:
 | 15 | Printable activities |
 | 16 | Pre-recorded Kokoro narration |
 | 17 | Same app (docs-only change triggered a build) |
+| 19 | Sound Teams moved to the bottom of the home screen (below the two math games) |
 | 18 | Sound Teams game; build prompts say only the whole word and "Help me sound it out" no longer counts as first try (also in Word Builder) |

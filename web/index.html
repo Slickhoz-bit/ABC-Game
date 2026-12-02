@@ -169,7 +169,7 @@ const rr=(a,b)=>a+rnd(b-a+1);
 const pick=a=>a[rnd(a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const ROUND=6, KEY='bright-steps-v1', KEYS=['letters','words','teams','numbers','math'];
+const ROUND=6, KEY='bright-steps-v1', KEYS=['letters','words','numbers','math','teams'];
 const SPK='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
 const HOME='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg>';
 const STAR='<svg class="star pop" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l13 28 30 3-23 20 7 30-27-16-27 16 7-30L7 37l30-3z" fill="#ffd84d" stroke="#1d2340" stroke-width="5" stroke-linejoin="round"/></svg>';
@@ -565,7 +565,7 @@ function home(){
  <div class="cards">${KEYS.map(k=>{const a=ACT[k],P=prog[k],n=a.levels.length,done=P.mastered>=n;
   return`<button class="btn card" data-k="${k}" style="--c:${a.color}"><span class="glyph">${a.glyph}</span><span class="meta"><span class="ct">${a.title}</span><span class="dots" aria-label="${P.mastered} of ${n} steps done">${a.levels.map((_,i)=>`<span class="dot${i<P.mastered?' on':''}${i===P.level&&!done?' cur':''}"></span>`).join('')}</span><span class="step">${done?'Every step done!':`Step ${P.level+1}: ${a.levels[P.level].name}`}</span></span></button>`}).join('')}</div>
  <div class="foot"><button class="btn small" id="gate">Grown-ups</button></div>`;
- $('#hear').onclick=()=>say('Pick a game! Letter Lab, Word Builder, Sound Teams, Number Path, or Story Math.');
+ $('#hear').onclick=()=>say('Pick a game! Letter Lab, Word Builder, Number Path, Story Math, or Sound Teams.');
  if(typeof markGate==='function'&&CAN_UPDATE)markGate();
  app.querySelector('.cards').onclick=e=>{const c=e.target.closest('[data-k]');if(c)play(c.dataset.k)};
  $('#gate').onclick=()=>{const x=rr(4,9),y=rr(4,9),ans=x*y,opts=shuffle([ans,ans+x,ans-y,ans+1]);
