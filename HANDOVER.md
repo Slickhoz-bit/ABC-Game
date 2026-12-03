@@ -35,6 +35,13 @@ The start screen offers **Bright Steps K** (yellow) and **Bright Steps 1** (blue
 - **Navigation:** "Change app" and the Back button return to the start screen.
 - **Principle:** the app encourages reading with a parent or sibling and never replaces it. The start screen says so, and new reading features should invite a grown-up in.
 
+## 1c. Child profiles (build 21)
+- **Profiles:** stored in `bright-steps-profiles` (`[{id, name}]`). The current one is in `bright-steps-profile`. Each child's button shows the first letter of their name.
+- **Saved progress per child and app:** `progKey(edition, id)`. The first child, `p1`, keeps the original keys (`bright-steps-v1`, `bright-steps-g1-v1`, `bright-steps-edition`), so pre-profile progress is theirs. Other children use `<key>:<id>`.
+- **Start screens:** with 2 or more children, the app opens on "Who's playing?", then the K/1 choice. Back goes home → K/1 choice → Who's playing.
+- **Grown-ups only:** adding, renaming and removing children. Removing deletes that child's progress in both apps. The last child can't be removed.
+- **Shared by all children:** voice recordings and settings. Printables use the playing child's name.
+
 ## 2. Repository layout
 
 ```
@@ -273,6 +280,7 @@ Five research reports shaped the design. The main points and sources:
 | 15 | Printable activities |
 | 16 | Pre-recorded Kokoro narration |
 | 17 | Same app (docs-only change triggered a build) |
+| 21 | Child profiles (Who's playing?), managed in Grown-ups |
 | 20 | Start screen: Bright Steps K and Bright Steps 1 in one app, separate progress and look |
 | 19 | Sound Teams moved to the bottom of the home screen (below the two math games) |
 | 18 | Sound Teams game; build prompts say only the whole word and "Help me sound it out" no longer counts as first try (also in Word Builder) |

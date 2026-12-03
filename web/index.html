@@ -72,7 +72,7 @@ h2{font-size:30px;margin:0;line-height:1.1}
 .box.tail{border-style:dotted;color:var(--soft);cursor:default}.tile.two{min-width:110px;font-size:44px}
 .word .team{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:10px}.silent{color:var(--soft);opacity:.6;margin-left:.04em}
 .bigl .sep{color:var(--soft);margin:0 .08em;font-size:.6em}
-.cards>.card:last-child:nth-child(odd){grid-column:1/-1}.eds{grid-template-columns:1fr}.eds .glyph{font-size:clamp(70px,16vw,120px)}.foot.row{gap:14px}
+.cards>.card:last-child:nth-child(odd){grid-column:1/-1}.eds{grid-template-columns:1fr}.who .glyph{font-size:clamp(64px,14vw,96px)}.kidmark{width:52px;height:52px;border-radius:50%;color:#fff;display:grid;place-items:center;font-size:30px;font-weight:700;flex:none}.eds .glyph{font-size:clamp(70px,16vw,120px)}.foot.row{gap:14px}
 .box{width:clamp(78px,18vw,112px);aspect-ratio:1;border:3px dashed var(--line);border-radius:20px;background:transparent;color:var(--ink);font-size:clamp(48px,11vw,76px);display:grid;place-items:center;padding:0;cursor:pointer}
 .box.full{border-style:solid;background:var(--tile)}.box.bad{background:var(--bad)}.box.good{background:var(--good);color:#fff}
 .tiles{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;min-height:90px}
@@ -571,15 +571,40 @@ const ACT={letters,words,teams,numbers,math};
 
 /* ---------- screens ---------- */
 let token=0,screen='home';
-window.__back=()=>{if(screen==='splash')return false;if(screen==='home')splash();else if(screen==='voice')parent();else home();return true};
-function useEdition(e){EDN=e;KEY=ED[e].key;KEYS=ED[e].games;for(const k in prog)delete prog[k];load();
- document.documentElement.setAttribute('data-ed',e);try{localStorage.setItem('bright-steps-edition',e)}catch(_){}}
+window.__back=()=>{if(screen==='who'||(screen==='splash'&&PROFILES.length<2))return false;if(screen==='splash')whoScreen();else if(screen==='home')splash();else if(screen==='voice')parent();else home();return true};
+/* ---------- child profiles: each child has separate progress in each app ---------- */
+// The first child ("p1") keeps the original storage keys, so progress from before profiles existed stays theirs.
+const KIDCOL=['#3a5bd9','#12968a','#c0428a','#f28c00','#6b4fd8','#d9483b'];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let PROFILES=[],PID='p1';
+function loadProfiles(){try{PROFILES=JSON.parse(localStorage.getItem('bright-steps-profiles')||'[]')||[]}catch(e){PROFILES=[]}
+ if(!PROFILES.length){let n='';try{n=localStorage.getItem('bright-steps-name')||''}catch(e){}PROFILES=[{id:'p1',name:n}]}
+ try{PID=localStorage.getItem('bright-steps-profile')||PROFILES[0].id}catch(e){PID=PROFILES[0].id}
+ if(!PROFILES.some(p=>p.id===PID))PID=PROFILES[0].id}
+const saveProfiles=()=>{try{localStorage.setItem('bright-steps-profiles',JSON.stringify(PROFILES));localStorage.setItem('bright-steps-profile',PID)}catch(e){}};
+const curP=()=>PROFILES.find(p=>p.id===PID)||PROFILES[0];
+const pname=p=>p.name||`Player ${PROFILES.indexOf(p)+1}`;
+// each child's button shows the first letter of their name (or their number) in their own colour
+const pmark=p=>esc((p.name||'').trim().charAt(0).toUpperCase()||String(PROFILES.indexOf(p)+1));
+const pcol=p=>KIDCOL[Math.max(0,PROFILES.indexOf(p))%KIDCOL.length];
+const progKey=(e,pid=PID)=>pid==='p1'?ED[e].key:`${ED[e].key}:${pid}`;
+const edKey=(pid=PID)=>pid==='p1'?'bright-steps-edition':`bright-steps-edition:${pid}`;
+function useEdition(e){EDN=e;KEY=progKey(e);KEYS=ED[e].games;for(const k in prog)delete prog[k];load();
+ document.documentElement.setAttribute('data-ed',e);try{localStorage.setItem(edKey(),e)}catch(_){}}
+function whoScreen(){
+ stop();screen='who';document.documentElement.removeAttribute('data-ed');
+ app.innerHTML=`<header class="top"><div><h1>Bright Steps</h1><p class="sub">Who’s playing?</p></div></header>
+ <div class="cards who">${PROFILES.map(p=>`<button class="btn card" data-p="${esc(p.id)}" style="--c:${pcol(p)}"><span class="glyph ab">${pmark(p)}</span><span class="meta"><span class="ct">${esc(pname(p))}</span></span></button>`).join('')}</div>
+ <p class="note">Grown-ups can add or rename children in the Grown-ups area.</p>`;
+ app.querySelector('.who').onclick=e=>{const c=e.target.closest('[data-p]');if(c){PID=c.dataset.p;saveProfiles();splash()}}}
 function splash(){
- stop();screen='splash';document.documentElement.removeAttribute('data-ed');let last='k';try{last=localStorage.getItem('bright-steps-edition')||'k'}catch(e){}
- app.innerHTML=`<header class="top"><div><h1>Bright Steps</h1><p class="sub">Who’s learning today?</p></div></header>
+ stop();screen='splash';document.documentElement.removeAttribute('data-ed');let last='k';try{last=localStorage.getItem(edKey())||'k'}catch(e){}
+ const me=curP();
+ app.innerHTML=`<header class="top"><div><h1>Hi, ${esc(pname(me))}!</h1><p class="sub">Which Bright Steps today?</p></div>${PROFILES.length>1?'<button class="btn small" id="whoB">Switch player</button>':''}</header>
  <div class="cards eds">${['k','1'].map(e=>`<button class="btn card" data-e="${e}" style="--c:${e==='k'?'#f28c00':'#3a5bd9'}"><span class="glyph">${e==='k'?'K':'1'}</span><span class="meta"><span class="ct">${ED[e].title}</span><span class="step">${ED[e].grade} · ${ED[e].sub}${last===e?' · <b>last used</b>':''}</span></span></button>`).join('')}</div>
  <p class="note">Reading together matters most. Bright Steps is practice to share, not a replacement for reading with a parent, grandparent or older sibling.</p>`;
- app.querySelector('.eds').onclick=e=>{const c=e.target.closest('[data-e]');if(c){useEdition(c.dataset.e);home()}}}
+ app.querySelector('.eds').onclick=e=>{const c=e.target.closest('[data-e]');if(c){useEdition(c.dataset.e);home()}};
+ if($('#whoB'))$('#whoB').onclick=whoScreen}
 const stop=()=>{token++;instr='';clearTimeout(idleT);hush()};
 function home(){
  stop();screen='home';
@@ -632,7 +657,7 @@ async function levelUp(a,P,old,n,my,k){
 function parent(){
  stop();screen='parent';
  app.innerHTML=`<div class="bar"><button class="btn" id="back">← Back to games</button></div>
- <h1 style="margin-top:20px">Grown-ups</h1><p class="sub">Progress is saved in this browser on this device only. Nothing is sent anywhere.</p>
+ <h1 style="margin-top:20px">Grown-ups</h1><p class="sub">Showing <b>${esc(pname(curP()))}</b>’s progress in ${ED[EDN].title}. Progress is saved on this device only. Nothing is sent anywhere.</p>
  <div class="plist">${KEYS.map(k=>{const a=ACT[k],P=prog[k],n=a.levels.length,acc=P.recent.length?`${Math.round(P.recent.filter(Boolean).length/P.recent.length*100)}% right on first try lately`:'not started yet';
   return`<article class="pcard" style="--c:${a.color}"><h3>${a.title}</h3><p>${P.mastered>=n?'All steps mastered':`Working on step ${P.level+1}: ${a.levels[P.level].name}`}</p><div class="meter"><i style="width:${P.mastered/n*100}%"></i></div><p class="stats">${P.mastered} of ${n} steps mastered · ${P.answered} answers · ${acc}</p>${a.label&&P.weak.length?`<p><b>Extra practice on:</b> ${[...new Set(P.weak.map(a.label))].join(', ')}</p>`:''}<p><b>Play together:</b> ${a.tip}</p><details><summary>All steps</summary><ol>${a.levels.map((l,i)=>`<li class="${i<P.mastered?'ok':''}">${l.name}</li>`).join('')}</ol></details></article>`}).join('')}</div>
  <section class="how"><h2>How Bright Steps teaches</h2><ul>
@@ -648,12 +673,13 @@ function parent(){
  <li>No ads, timers, streaks, purchases or outside links. Sessions end after 6 turns with a natural stopping point.</li>
  <li>Letter sounds are a real recorded voice from the Feed the Monster phonics app. Other speech uses your device’s voice. You can also record your own.</li></ul></section>
  <p class="stats" style="margin-top:20px">Letter sounds: recordings from Feed the Monster by Curious Learning (CC BY). The “s” sound and the letter names are by Michelle Hall for Phoenicia (CC BY-SA 3.0).</p>
+ <section class="how"><h2>Children</h2><p>Each child has their own progress in both apps. When there’s more than one, the app asks “Who’s playing?” at the start.</p><div id="kids"></div><div id="kidform"></div><button class="btn go" id="kidadd">Add a child</button></section>
  <section class="how"><h2>Printable activities</h2><p>Worksheets and a board game matched to your child’s level, to print or save as a PDF.</p><button class="btn go" id="pbtn">Make a printable</button></section>
  <section class="how"><h2>Letter sounds in your voice</h2><p>If any letter still sounds off, record that letter’s sound yourself and the games will use your recording instead. ${Object.keys(VOICE).length?`You’ve recorded ${Object.keys(VOICE).length} of 26.`:''}</p><button class="btn go" id="vbtn">Record letter sounds</button></section>
  ${NATIVE&&NATIVE.listVoices?'<section class="how"><h2>Phone voice</h2><p>Used for anything that isn’t pre-recorded. Pick one and tap <b>Hear it</b>. Voices marked “online” only work with internet.</p><div class="row" id="vpick" style="justify-content:flex-start"></div><div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn" id="vhear">Hear it</button><button class="btn" id="vmore">Get more voices</button></div></section>':''}
  ${CAN_UPDATE?'<section class="how"><h2>App updates</h2><p id="upd" role="status"></p><div class="row" id="updbtns" style="justify-content:flex-start"></div></section>':''}
- <div class="danger"><button class="btn" id="rst">Reset all progress</button><span id="rc"></span></div>`;
- $('#back').onclick=home;$('#vbtn').onclick=voiceScreen;$('#pbtn').onclick=printScreen;
+ <div class="danger"><button class="btn" id="rst">Reset ${esc(pname(curP()))}’s progress in ${ED[EDN].title}</button><span id="rc"></span></div>`;
+ $('#back').onclick=home;$('#vbtn').onclick=voiceScreen;$('#pbtn').onclick=printScreen;kidsUI();
  if(NATIVE&&NATIVE.listVoices){let vs=[];try{vs=JSON.parse(NATIVE.listVoices())}catch(e){}
   vs.sort((a,b)=>(a.network-b.network)||(b.quality-a.quality)||a.name.localeCompare(b.name));
   const vp=$('#vpick'),q=v=>v.quality>=500?'best quality':v.quality>=400?'high quality':'standard';
@@ -712,6 +738,25 @@ function voiceScreen(){
   if(p)say(S(p.dataset.p));
   if(x){delete VOICE[x.dataset.x];saveVoice();const y=scrollY;voiceScreen();scrollTo(0,y);msg(`Back to the built-in “${x.dataset.x}” sound.`)}});
 }
+/* ---------- grown-ups: add, rename and remove children ---------- */
+function kidsUI(){
+ const list=$('#kids'),form=$('#kidform');if(!list)return;
+ list.innerHTML=PROFILES.map(p=>`<div class="vrow" data-id="${esc(p.id)}"><span class="ab kidmark" style="background:${pcol(p)}">${pmark(p)}</span><span class="kw2"><b>${esc(pname(p))}</b>${p.id===PID?' · playing now':''}</span><button class="btn" data-a="edit">Edit</button>${PROFILES.length>1?'<button class="btn" data-a="del">Remove</button>':''}</div>`).join('');
+ const show=p=>{
+  form.innerHTML=`<div class="how"><label>Name <input id="kname" class="btn small" maxlength="20" style="width:12em" value="${p?esc(p.name):''}"></label>
+   <div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn go" id="ksave">${p?'Save':'Add'}</button><button class="btn" id="kcancel">Cancel</button></div></div>`;
+  $('#kcancel').onclick=()=>{form.innerHTML=''};
+  $('#ksave').onclick=()=>{const name=$('#kname').value.trim().slice(0,20);
+   if(p){p.name=name}else{let n=2;while(PROFILES.some(q=>q.id==='p'+n))n++;PROFILES.push({id:'p'+n,name})}
+   saveProfiles();form.innerHTML='';kidsUI()}};
+ list.onclick=e=>{const row=e.target.closest('[data-id]'),b=e.target.closest('[data-a]');if(!row||!b)return;const p=PROFILES.find(q=>q.id===row.dataset.id);
+  if(b.dataset.a==='edit')show(p);
+  else{form.innerHTML=`<div class="how"><p>Remove <b>${esc(pname(p))}</b> and all of their progress in both apps? This can’t be undone.</p><div class="row" style="justify-content:flex-start"><button class="btn" id="kyes">Yes, remove</button><button class="btn go" id="kno">Keep</button></div></div>`;
+   $('#kno').onclick=()=>{form.innerHTML=''};
+   $('#kyes').onclick=()=>{for(const e of Object.keys(ED))try{localStorage.removeItem(progKey(e,p.id))}catch(_){}
+    try{localStorage.removeItem(edKey(p.id))}catch(_){}
+    PROFILES=PROFILES.filter(q=>q!==p);if(PID===p.id){PID=PROFILES[0].id;saveProfiles();useEdition(EDN);parent();return}saveProfiles();form.innerHTML='';kidsUI()}}};
+ $('#kidadd').onclick=()=>show(null)}
 /* ---------- printable activities (grown-ups) ---------- */
 // Pictures for paper (no audio there), so only ones a 5-year-old would name the same way.
 const FIRST_PICS={s:[['sun','☀️'],['sock','🧦']],a:[['apple','🍎'],['ant','🐜']],t:[['tiger','🐯'],['ten','🔟']],p:[['pig','🐷'],['pen','🖊️']],n:[['nose','👃'],['nut','🥜']],
@@ -774,7 +819,7 @@ function printScreen(){
  const fit=()=>{const w=$('#pprev').clientWidth;app.querySelectorAll('#pprev .sheet').forEach(s=>s.style.zoom=Math.min(1,(w-4)/816))};
  $('#pback').onclick=parent;$('#ptypes').onclick=e=>{const b=e.target.closest('[data-i]');if(b){cur=SHEETS[+b.dataset.i];lvl=null;draw()}};
  $('#plvl').onchange=e=>{lvl=+e.target.value;draw()};$('#pnew').onclick=draw;
- $('#pname').value=PNAME;$('#pname').oninput=e=>{PNAME=e.target.value;try{localStorage.setItem('bright-steps-name',PNAME)}catch(_){}};$('#pname').onchange=draw;
+ if(curP().name)PNAME=curP().name;$('#pname').value=PNAME;$('#pname').oninput=e=>{PNAME=e.target.value;try{localStorage.setItem('bright-steps-name',PNAME)}catch(_){}};$('#pname').onchange=draw;
  $('#pprint').onclick=()=>{let root=$('#printroot');if(!root){root=document.createElement('div');root.id='printroot';document.body.appendChild(root)}root.innerHTML=html;
   if(NATIVE&&NATIVE.printPage){NATIVE.printPage('Bright Steps – '+cur[1])}else{try{window.print()}catch(e){$('#pmsg').textContent='Printing isn’t available here. Use the Android app.'}}};
  draw();
@@ -807,7 +852,7 @@ function updClick(e){const b=e.target.closest('[data-u]');if(!b)return;const a=b
  if(a==='check'){UPD.state='checking';UPD.info=null;renderUpd();NATIVE.checkForUpdate()}
  else if(a==='install'&&newer()){UPD.state='downloading';renderUpd();NATIVE.installUpdate(UPD.info.url)}
  else if(a==='page')NATIVE.openReleasesPage()}
-useEdition((()=>{try{return localStorage.getItem('bright-steps-edition')||'k'}catch(e){return 'k'}})());splash();
+loadProfiles();useEdition((()=>{try{return localStorage.getItem(edKey())||'k'}catch(e){return 'k'}})());if(PROFILES.length>1)whoScreen();else splash();
 // Check quietly once when the app opens; the Grown-ups button shows when an update is ready.
 if(CAN_UPDATE)setTimeout(()=>{try{NATIVE.checkForUpdate()}catch(e){}},1500);
 }
