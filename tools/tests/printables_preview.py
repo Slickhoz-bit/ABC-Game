@@ -9,7 +9,7 @@ async def main():
     b=await p.chromium.launch(executable_path=CHROME)
     pg=await b.new_page(viewport={'width':900,'height':1200});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     await pg.add_init_script("localStorage.setItem('bright-steps-v1',JSON.stringify({letters:{level:2,mastered:2},words:{level:1},numbers:{level:2},math:{level:3}}));localStorage.setItem('bright-steps-name','Maya')")
-    await pg.goto(INDEX)
+    await pg.add_init_script("localStorage.setItem('bright-steps-welcome','1');localStorage.setItem('bright-steps-warmup','0')");await pg.goto(INDEX)
     await pg.click('#gate');q=await pg.inner_text('.gatebox p');x,y=[int(v) for v in q.replace('What is','').replace('?','').split('×')]
     await pg.click(f'.gatebox [data-v="{x*y}"]');await pg.click('#pbtn');await pg.wait_for_timeout(400)
     for i in range(8):

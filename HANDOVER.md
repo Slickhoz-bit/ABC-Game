@@ -42,6 +42,21 @@ The start screen offers **Bright Steps K** (yellow) and **Bright Steps 1** (blue
 - **Grown-ups only:** adding, renaming and removing children. Removing deletes that child's progress in both apps. The last child can't be removed.
 - **Shared by all children:** voice recordings and settings. Printables use the playing child's name.
 
+## 1d. ABC Start, Letter Lab fixes, grown-up letter, privacy, warm-up (build 22)
+Why: a Letter Lab audit showed a child who knows no letters gets about 2 of 3 first tries wrong, and pure guessing could pass a step. Three research reports (beginner alphabet science, app/curriculum design, Letter Lab audit) shaped this.
+- **ABC Start** (`abc`, first game in K, `custom:abcPlay` bypasses `play()`):
+  - **Letter Peek** on first entry (and from Grown-ups): name-initial warm-up that always succeeds, then 4 capitals + 4 small letters (2 from s a t p). Grown-up mode: child names it, grown-up taps Said it / Not yet (pass ≥4/8). Solo: 3 cards (pass ≥6/8). Stops kindly after 4 if 0–1 right. Recommends ABC Start or Letter Lab; the grown-up chooses.
+  - **Round = 4 turns.** Turn types: meet (picture + "This is S. It says /s/ like sun"), find (2 big cards; 3 for checks), twins (capital→small), hunt (tap every S, mixed fonts), my letter (hunt with the child's name shown), write (capital strokes `USTROKES`, shared `writePad`). Errorless glow: strong on first exposure, faint on second, none after; returns if accuracy < 70%.
+  - **Order:** letters of the child's name first, then Letter Lab's `GROUPS`. Capitals first; small letters follow once the capital is known (same-shape ones like c/o/s sooner). Max 2 new letters a day, max 4 in progress, none if accuracy < 70%. Look-alikes (`CONF`) never together.
+  - **Letter record per child:** `bright-steps-letters:<pid>` (`lrec()`), keys `S`/`s`. Known = first-try, uncued success in 3 rounds on ≥2 days incl. one 3-card check. Spaced review at 1/3/7/14 days; a miss steps back.
+  - **Graduation:** 15 capitals + 10 small letters incl. s a t p → celebration, `placeLetterLab()` sets Letter Lab's step. Grown-ups can also mark it done.
+  - End of round: remembering question + grown-up mission ("Find S on a cereal box"). ABC song button (letter names light up; LMNOP slowed).
+  - Grown-ups: **Letter garden** (known/practicing/later), monthly re-peek nudge, a gentle "worth asking the teacher/doctor" note only after ~8 weeks with very little progress. Printable **My ABC Book**.
+- **Letter Lab fixes:** step needs each letter right twice with 3 cards (`lhits`) plus 4 of last 5 (no 3-in-a-row fast track, `a.ready`); new letters two at a time once earlier ones are answered; letters known in ABC Start skip intros; sound prompts say the keyword and show its picture ("like sun?"); short feedback ("Listen. /s/"), answer pulses after 2nd miss; lowercase only; weak keys `s:x`/`n:x`; `llOpts` tops up choices so there are always 3.
+- **Welcome letter + privacy** (`LETTER_HTML`, `PRIVACY_HTML`): shown once before first use (`bright-steps-welcome`), re-openable and printable from Grown-ups. The letter asks grown-ups to sit with the child and teaches remembering techniques (ask before telling, come back tomorrow, "How do you know?", picture links, let them teach you). The privacy notice explains privacy over convenience: no accounts or cloud, so no backup; online only for update checks and "online" phone voices; asks parents to use nicknames, on-phone voices, screen pinning.
+- **ABC warm-up** (`warmup()`): before play each time the app is opened, per child. Deliberately **silent** (the parent asked for no music): grown-up and child sing together; letters can light up at a steady pace to point along. Toggle in Grown-ups (`bright-steps-warmup`).
+- **Remembering prompts:** every end-of-round screen shows a question for the grown-up (`RECALL`).
+
 ## 2. Repository layout
 
 ```
@@ -256,7 +271,7 @@ Five research reports shaped the design. The main points and sources:
 1. **Sound Teams, next:** word chains and minimal pairs (fog→frog, ship→chip, cap→cape, cot→coat); voiced th (this, that), wh, ng/nk; ai/ay, ee/ea, oa/ow; short decodable sentences with a few heart words; a cumulative review mixing in CVC words. Sources: UFLI scope and sequence, IES Rec. 3, McCandliss et al. 2003.
 2. **First-grade reading content:** digraphs (sh/ch/th/ck), blends, silent-e, vowel teams; heart words with the tricky letters marked; short decodable stories with synced word highlighting. FTM's language pack already has blend and rime recordings (`sh.wav`, `bl.wav`, `ap.WAV`, …).
 2. **First-grade math:** teen numbers as 10 + n, comparing (more/less, >, <), +0/+1 fact families, compare-type word problems.
-3. **Letters from the child's name:** practise those first (research-backed).
+3. **Spaced review across games:** day-spaced review (1/3/7/14) exists in ABC Start; extend it to the other games.
 4. **Optional progress export/backup:** for example, a code or file in the grown-ups area.
 5. **Signing key:** move it to a GitHub secret before sharing the app widely (section 5).
 6. **Narration for new text:** whenever spoken text changes, update `inventory.py`, regenerate `sentences.json`, and render only the new clips.
@@ -280,6 +295,7 @@ Five research reports shaped the design. The main points and sources:
 | 15 | Printable activities |
 | 16 | Pre-recorded Kokoro narration |
 | 17 | Same app (docs-only change triggered a build) |
+| 22 | ABC Start for beginners, Letter Lab mastery fixes, grown-up letter, privacy notice, silent ABC warm-up, remembering prompts |
 | 21 | Child profiles (Who's playing?), managed in Grown-ups |
 | 20 | Start screen: Bright Steps K and Bright Steps 1 in one app, separate progress and look |
 | 19 | Sound Teams moved to the bottom of the home screen (below the two math games) |

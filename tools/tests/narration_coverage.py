@@ -9,7 +9,7 @@ async def run(p,act,level):
   b=await p.chromium.launch(executable_path=CHROME);pg=await b.new_page(viewport={'width':393,'height':851})
   prog={act:{'level':level,'mastered':level,'intro':list('satpinmdgockeurhbfljvwxyzq')[:4*level]}}
   await pg.add_init_script(STUB+f"localStorage.setItem('bright-steps-v1',JSON.stringify({json.dumps(prog)}))")
-  await pg.goto(INDEX);await pg.click(f'[data-k={act}]')
+  await pg.add_init_script("localStorage.setItem('bright-steps-welcome','1');localStorage.setItem('bright-steps-warmup','0')");await pg.goto(INDEX);await pg.click('[data-e=k]');await pg.click(f'[data-k={act}]')
   for i in range(120):
     await pg.wait_for_timeout(60)
     for sel in ['.tile.hint','#nx','#ok','#roll','.cell.next','.choice:not(.wrong)','.tile','#pa']:

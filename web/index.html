@@ -118,6 +118,28 @@ div.die.cover{display:grid;place-items:center;border:5px solid var(--line);borde
 .star{width:150px;height:150px}
 .big{font-size:28px;margin:0;font-weight:600}
 .plist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:20px}
+.choice.abcc{min-width:140px;min-height:140px;font-size:96px;line-height:1}
+.glow{border-color:var(--orange);box-shadow:0 0 0 7px var(--orange),0 5px 0 var(--line);animation:pulse 1s ease-in-out infinite}
+.glow2{box-shadow:0 0 0 5px color-mix(in srgb,var(--orange) 40%,transparent),0 5px 0 var(--line)}
+.choice.dim{opacity:.5}
+.meetl{font-size:clamp(110px,24vw,200px);color:var(--coral);background:none;border:0;box-shadow:none;min-height:0;padding:0 10px}
+.hunt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(100%,420px)}
+.hunt .btn{aspect-ratio:1;font-size:clamp(46px,13vw,68px);padding:0}.hunt .found{background:var(--good);color:#fff}
+.f1{font-family:Andika,sans-serif}.f2{font-family:Fredoka,sans-serif}.f3{font-family:Georgia,"Times New Roman",serif}
+.wig{animation:wig .35s}@keyframes wig{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.nametiles{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.nametiles i{font-style:normal;font-size:40px;border:3px solid var(--line);border-radius:12px;padding:0 .25em;background:var(--tile)}.nametiles i.me{background:var(--orange);color:#fff}
+.song{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;width:min(100%,520px)}
+.song span{aspect-ratio:1;display:grid;place-items:center;font-size:clamp(26px,7vw,40px);font-weight:700;border:3px solid var(--line);border-radius:14px;background:var(--tile);transition:transform .15s,background .15s;cursor:pointer}
+.song span.mine{border-color:var(--orange)}.song span.on{background:var(--orange);color:#fff;transform:scale(1.18)}
+.mission{background:var(--tile);border:3px dashed var(--line);border-radius:18px;padding:10px 14px;max-width:44ch;text-align:left}
+.garden{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.garden span,.lg{display:inline-grid;place-items:center;width:38px;height:38px;border:2.5px solid color-mix(in srgb,var(--soft) 45%,transparent);border-radius:10px;font-size:24px;color:var(--soft)}
+.garden span.m,.lg.m{border-color:var(--teal);color:var(--ink)}.garden span.k,.lg.k{background:var(--teal);border-color:var(--teal);color:#fff}
+.lg{width:30px;height:30px;font-size:18px;vertical-align:middle}
+.letter h3{margin:16px 0 4px;font-size:21px}.letter p{margin:6px 0}.letter li{margin:6px 0}
+.sheet.lsheet{font-size:15px;padding:36px 48px}.sheet.lsheet h2{font-size:26px}.sheet.lsheet h3{font-size:18px;margin:10px 0 2px}
+.abccover{text-align:center;padding-top:200px}.abccover h1{font-size:56px}.bigname{font-size:90px;letter-spacing:.1em;margin:20px 0}
+.abcpg{border-bottom:2px dashed #aab;padding:14px 0 20px}.abch{display:flex;align-items:center;gap:20px}.abcbig{font-size:110px;line-height:1}.abckw{font-size:30px}
+.drawbox{height:200px;border:3px solid #14182c;border-radius:16px;margin:12px 0;padding:8px 12px;color:#667;font-size:16px}
 .pcard{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:18px;border-top:14px solid var(--c)}
 .pcard h3{margin:0;font-size:24px}.pcard p{margin:8px 0}
 .meter{height:14px;border-radius:9px;background:var(--tile);border:2px solid var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--c)}
@@ -174,8 +196,8 @@ const ROUND=6;
 // Two apps in one: the start screen picks Bright Steps K or Bright Steps 1. Each has its own games, look and saved progress.
 // range = the steps of each game that belong to that grade (a game starts at its first step and ends at its last).
 const ED={
- k:{title:'Bright Steps K',grade:'Kindergarten',sub:'Letters, first words, counting and adding',key:'bright-steps-v1',games:['letters','words','numbers','math'],
-  range:{letters:[0,5],words:[0,5],numbers:[0,3],math:[0,4]},pick:'Pick a game! Letter Lab, Word Builder, Number Path, or Story Math.'},
+ k:{title:'Bright Steps K',grade:'Kindergarten',sub:'Letters, first words, counting and adding',key:'bright-steps-v1',games:['abc','letters','words','numbers','math'],
+  range:{abc:[0,3],letters:[0,5],words:[0,5],numbers:[0,3],math:[0,4]},pick:'Pick a game! ABC Start, Letter Lab, Word Builder, Number Path, or Story Math.'},
  1:{title:'Bright Steps 1',grade:'First grade',sub:'Letter teams, reading, numbers to 100 and story math',key:'bright-steps-g1-v1',games:['words','numbers','math','teams'],
   range:{words:[0,5],numbers:[2,5],math:[3,5],teams:[0,5]},pick:'Pick a game! Word Builder, Number Path, Story Math, or Sound Teams.'}};
 let EDN='k',KEY=ED.k.key,KEYS=ED.k.games;
@@ -234,7 +256,7 @@ document.addEventListener('pointerdown',arm);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hush()});
 
 /* ---------- progress (this device only) ---------- */
-const fresh=()=>({weak:[],level:0,hist:[],mastered:0,answered:0,right:0,recent:[],intro:[],writes:{},pos:0,posLevel:0});
+const fresh=()=>({weak:[],level:0,hist:[],mastered:0,answered:0,right:0,recent:[],intro:[],writes:{},pos:0,posLevel:0,lhits:{}});
 const prog={};
 function load(){let d={};try{d=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
  for(const k of Object.keys(ACT)){const P=prog[k]=Object.assign(fresh(),d[k]||{});
@@ -257,19 +279,31 @@ const GROUPS=[['s','a','t','p'],['i','n','m','d'],['g','o','c','k'],['e','u','r'
 // Stroke order for each lowercase letter, drawn on the writing lines (top 27, middle 52, base 77).
 const STROKES={"a":["M60,58 A11,12.5 0 1 0 60,71","M61,52 L61,77"],"b":["M40,27 L40,77","M40,60 Q44,52 51,52 Q62,52 62,64.5 Q62,77 51,77 Q44,77 40,70"],"c":["M59,57 A11,12.5 0 1 0 59,72"],"d":["M60,58 A11,12.5 0 1 0 60,71","M61,27 L61,77"],"e":["M39,65 L61,65 Q61,52 50,52 Q39,52 39,64.5 Q39,77 50,77 Q57,77 60,73"],"f":["M58,30 Q55,27 51,27 Q46,27 46,34 L46,77","M38,52 L56,52"],"g":["M60,58 A11,12.5 0 1 0 60,71","M61,52 L61,88 Q61,96 50,96 Q43,96 40,92"],"h":["M40,27 L40,77","M40,60 Q44,52 51,52 Q60,52 60,60 L60,77"],"i":["M50,52 L50,77","M50,40 L50,40.5"],"j":["M54,52 L54,90 Q54,97 46,97 Q41,97 39,93","M54,40 L54,40.5"],"k":["M41,27 L41,77","M59,52 L41,67","M47,62 L60,77"],"l":["M50,27 L50,77"],"m":["M34,52 L34,77","M34,59 Q37,52 42,52 Q50,52 50,59 L50,77","M50,59 Q53,52 58,52 Q66,52 66,59 L66,77"],"n":["M40,52 L40,77","M40,60 Q44,52 51,52 Q60,52 60,60 L60,77"],"o":["M57.8,55.7 A11,12.5 0 0 0 42.2,73.3 A11,12.5 0 0 0 57.8,55.7"],"p":["M40,52 L40,97","M40,60 Q44,52 51,52 Q62,52 62,64.5 Q62,77 51,77 Q44,77 40,70"],"q":["M60,58 A11,12.5 0 1 0 60,71","M61,52 L61,97"],"r":["M42,52 L42,77","M42,61 Q46,52 53,52 Q57,52 60,54"],"s":["M59,55 Q55,52 50,52 Q41,52 41,58 Q41,63 50,64.5 Q59,66 59,71 Q59,77 50,77 Q44,77 40,74"],"t":["M48,32 L48,72 Q48,77 54,77 Q57,77 59,75","M40,52 L58,52"],"u":["M40,52 L40,69 Q40,77 49,77 Q58,77 60,68","M60,52 L60,77"],"v":["M39,52 L50,77 L61,52"],"w":["M33,52 L41,77 L50,55 L59,77 L67,52"],"x":["M40,52 L60,77","M60,52 L40,77"],"y":["M39,52 L50,77","M61,52 L42,97"],"z":["M40,52 L60,52 L40,77 L60,77"]};
 const introLine=c=>['This is the letter',N(c),{pause:150},'It says',S(c),c==='x'?'like at the end of fox.':`like ${L[c][1]}.`];
+// Choices: letters the child has met first, topped up with other clearly different letters so there are always enough cards.
+const llOpts=(t,known,n)=>{const o=[];for(const c of [...shuffle(known),...shuffle(GROUPS.flat())])if(o.length<n&&c!==t&&!o.includes(c)&&far(c,t)&&o.every(x=>far(x,c)))o.push(c);return shuffle([t,...o])};
 const letters={title:'Letter Lab',color:'var(--coral)',glyph:'<span class="ab">Aa</span>',hello:'Letter Lab',
  levels:GROUPS.map(g=>({name:'Letters '+g.join(' '),talk:'four new letters'})),
  tip:'Hunt for this week’s letters on signs, cereal boxes and books. Ask “What sound does it make?” Reversing b and d before age 7 is normal.',
+ // New letters arrive two at a time, and only once the last ones have been answered right at least once.
+ // Letters already known from ABC Start skip the introduction.
  gen(lvl,easy,P,review){
-  if(!review){const f=GROUPS[lvl].filter(c=>!P.intro.includes(c));if(f.length)return{type:'intro',letters:f}}
-  const known=GROUPS.slice(0,lvl+1).flat(),t=Math.random()<.65?pick(GROUPS[lvl]):pick(known),r=Math.random();
+  const g=GROUPS[lvl],kn=abcKnownLower();for(const c of g)if(kn.has(c)&&!P.intro.includes(c))P.intro.push(c);
+  if(!review){const f=g.filter(c=>!P.intro.includes(c)),practicing=g.filter(c=>P.intro.includes(c)&&!(P.lhits[c]>=1));
+   if(f.length&&practicing.length<2)return{type:'intro',letters:f.slice(0,2)}}
+  const cur=g.filter(c=>P.intro.includes(c)),known=[...GROUPS.slice(0,lvl).flat(),...cur];
+  const t=cur.length&&Math.random()<.65?pick(cur):pick(known.length?known:g),r=Math.random();
   if(r<.17)return{type:'write',t};
-  const others=shuffle(known.filter(c=>c!==t)).slice(0,easy?1:2);
-  return{type:r<.6?'sound':'name',t,opts:shuffle([t,...others]),upper:r>=.6&&Math.random()<.4};
+  return{type:r<.6?'sound':'name',t,opts:llOpts(t,known,easy?1:2)};
  },
- key:it=>it.type==='sound'||it.type==='name'?it.t:null,
- label:k=>k,
- fromKey(k,P,easy){const known=GROUPS.slice(0,P.level+1).flat();return{type:Math.random()<.5?'sound':'name',t:k,opts:shuffle([k,...shuffle(known.filter(c=>c!==k)).slice(0,easy?1:2)]),upper:false}},
+ // A step is done when every letter in it was right on the first try at least twice with three choices,
+ // and 4 of the last 5 were right. Lucky guessing can't pass.
+ ready(P){const h=P.hist;return GROUPS[P.level].every(c=>(P.lhits[c]||0)>=2)&&h.length>=5&&h.slice(-5).filter(Boolean).length>=4},
+ onResult(P,it,res){if(res&&it.opts&&it.opts.length>=3){P.lhits[it.t]=(P.lhits[it.t]||0)+1;if(it.type==='name'){lhit(it.t,3,'ll'+dayNo()+':'+(P.lhits[it.t]));saveL()}}},
+ key:it=>it.type==='sound'||it.type==='name'?it.type[0]+':'+it.t:null,
+ label:k=>k.length>2?k.slice(2):k,
+ fromKey(k,P,easy){const t=k.length>2?k.slice(2):k,type=k.length>2?(k[0]==='s'?'sound':'name'):(Math.random()<.5?'sound':'name');
+  const known=GROUPS.slice(0,P.level+1).flat().filter(c=>P.intro.includes(c));
+  return{type,t,opts:llOpts(t,known,easy?1:2)}},
  async render(it,st,P,my){
   if(it.type==='intro'){
    for(const c of it.letters){if(my!==token)return null;
@@ -278,30 +312,17 @@ const letters={title:'Letter Lab',color:'var(--coral)',glyph:'<span class="ab">A
     await new Promise(r=>$('#nx').onclick=r);if(!P.intro.includes(c))P.intro.push(c)}
    save();return null}
   if(it.type==='write'){
-   const c=it.t,guide=(P.writes[c]||0)<2;
-   st.innerHTML=`<div class="pad"><div class="lines"></div><svg class="strokes" viewBox="0 0 100 100" aria-hidden="true"><g class="ghost" id="ghost"${guide?'':' style="display:none"'}>${STROKES[c].map(d=>`<path d="${d}"/>`).join('')}</g><g id="demo"></g></svg><canvas id="cv" aria-label="Writing pad"></canvas></div><div class="row"><button class="btn" id="clr">Start over</button><button class="btn" id="shw">Show me</button><button class="btn go" id="ok">I wrote it!</button></div>`;
-   const cv=$('#cv'),ctx=cv.getContext('2d'),r0=cv.getBoundingClientRect(),d=devicePixelRatio||1;
-   cv.width=r0.width*d;cv.height=r0.height*d;ctx.scale(d,d);ctx.lineWidth=Math.max(10,r0.width/24);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=ctx.fillStyle='#ff6b57';
-   const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
-   let drawing=false,last=null;
-   cv.onpointerdown=e=>{drawing=true;cv.setPointerCapture(e.pointerId);last=pt(e);ctx.beginPath();ctx.arc(last.x,last.y,ctx.lineWidth/2,0,7);ctx.fill()};
-   cv.onpointermove=e=>{if(!drawing)return;const p=pt(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p};
-   cv.onpointerup=cv.onpointercancel=()=>{drawing=false};
-   $('#clr').onclick=()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.restore()};
-   const demo=async()=>{const g=$('#demo');if(!g)return;g.innerHTML='';
-    for(const d of STROKES[c]){if(my!==token||!$('#demo'))return;const m=d.match(/M([\d.]+),([\d.]+)/);
-     g.insertAdjacentHTML('beforeend',`<circle cx="${m[1]}" cy="${m[2]}" r="4"/><path d="${d}" pathLength="1"/>`);
-     const p=g.lastElementChild;p.getBoundingClientRect();p.style.transition='stroke-dashoffset .9s linear';p.style.strokeDashoffset='0';await wait(1100)}
-    await wait(900);if($('#demo'))$('#demo').innerHTML=''};
-   $('#shw').onclick=()=>{$('#ghost').style.display='';say('Watch how to write it. Start at the green dot.');demo()};
+   const c=it.t,guide=(P.writes[c]||0)<2,pad=writePad(st,STROKES[c],guide,my);
    await tell(['Write the letter',N(c),'with your finger. It says',S(c)],`Write the letter ${c} with your finger.`);
-   if(guide&&my===token){say('Watch how to write it. Start at the green dot.');await demo()}
-   await new Promise(r=>$('#ok').onclick=r);if(my!==token)return null;
+   if(guide&&my===token){say('Watch how to write it. Start at the green dot.');await pad.demo()}
+   await pad.done();if(my!==token)return null;
    P.writes[c]=(P.writes[c]||0)+1;await say(['Nice writing! You made the letter',N(c)]);return null}
-  const disp=c=>it.upper?c.toUpperCase():c;st.innerHTML='';
-  const set=choiceSet(st,it.opts,c=>`<span class="ab">${disp(c)}</span>`,'letter');
-  tell(it.type==='sound'?['Which letter says',S(it.t)]:['Find the letter',N(it.t)],it.type==='sound'?'Which letter makes the sound you hear?':'Find the letter you hear.');
-  const first=await ask(set,it.t,v=>say(['That one is',N(v),'It says',S(v),{pause:250},'Listen for',N(it.t),'It says',S(it.t)]),my);
+  st.innerHTML=it.type==='sound'?`<div class="kw"><span class="emo">${L[it.t][2]}</span></div>`:'';
+  const set=choiceSet(st,it.opts,c=>`<span class="ab">${c}</span>`,'letter'),tb=set.row.querySelector(`[data-v="${it.t}"]`);
+  const kwl=it.t==='x'?'like at the end of fox?':`like ${L[it.t][1]}?`;
+  tell(it.type==='sound'?['Which letter says',S(it.t),kwl]:['Find the letter',N(it.t)],it.type==='sound'?'Which letter makes the sound you hear?':'Find the letter you hear.');
+  // Short feedback: hear the target again; after a second miss the answer pulses.
+  let miss=0;const first=await ask(set,it.t,()=>{miss++;if(miss>=2)tb.classList.add('hint');return say(it.type==='sound'?['Listen.',S(it.t)]:['Listen.',N(it.t)])},my);
   await say([first?pick(['Yes! Great listening.','You got it! You listened carefully.','Yes! You looked closely.']):'There it is!',N(it.t),'says',S(it.t)]);
   return first}
 };
@@ -567,11 +588,298 @@ const teams={title:'Sound Teams',color:'#c0428a',glyph:'<span class="ab gw"><i>s
    await say([first?pick(['Yes! Great listening.','You got it! You listened carefully.','Yes! You looked closely.']):'There it is!',uclip(it.t)]);return null}
   return it.type==='read'?teamsRead(it,st,P,my):teamsBuild(it,st,P,my)}
 };
-const ACT={letters,words,teams,numbers,math};
+/* ---------- ABC Start: first letters, for children who don't know the alphabet yet ---------- */
+// Research basis (Dec 2026 review): names and capitals first, starting with the child's own name; letter name and
+// sound taught together; 2 new letters a day at most; 2 big cards with an errorless glow that fades; every turn
+// ends on a correct tap; only uncued first tries count; a letter is "known" after first-try success in 3 rounds,
+// on 2+ days, including once with 3 cards; known letters come back after 1, 3 and 7 days.
+// Capital stroke order on the writing lines (cap line 27, base 77).
+const USTROKES={A:["M50,27 L35,77","M50,27 L65,77","M41,60 L59,60"],B:["M38,27 L38,77","M38,27 L52,27 Q62,27 62,39 Q62,51 52,51 L38,51","M38,51 L54,51 Q65,51 65,64 Q65,77 54,77 L38,77"],
+ C:["M63,33 Q57,27 50,27 Q36,27 36,52 Q36,77 50,77 Q57,77 63,71"],D:["M38,27 L38,77","M38,27 L48,27 Q64,27 64,52 Q64,77 48,77 L38,77"],
+ E:["M38,27 L38,77","M38,27 L62,27","M38,52 L57,52","M38,77 L62,77"],F:["M38,27 L38,77","M38,27 L62,27","M38,52 L57,52"],
+ G:["M63,33 Q57,27 50,27 Q36,27 36,52 Q36,77 50,77 Q64,77 64,60 L64,55 L52,55"],H:["M37,27 L37,77","M63,27 L63,77","M37,52 L63,52"],
+ I:["M50,27 L50,77","M40,27 L60,27","M40,77 L60,77"],J:["M58,27 L58,66 Q58,77 48,77 Q40,77 38,70"],K:["M38,27 L38,77","M62,27 L38,55","M46,47 L63,77"],
+ L:["M38,27 L38,77 L62,77"],M:["M33,77 L33,27 L50,60 L67,27 L67,77"],N:["M37,77 L37,27 L63,77 L63,27"],
+ O:["M50,27 Q36,27 36,52 Q36,77 50,77 Q64,77 64,52 Q64,27 50,27"],P:["M38,27 L38,77","M38,27 L52,27 Q63,27 63,40 Q63,53 52,53 L38,53"],
+ Q:["M50,27 Q36,27 36,52 Q36,77 50,77 Q64,77 64,52 Q64,27 50,27","M54,64 L66,80"],R:["M38,27 L38,77","M38,27 L52,27 Q63,27 63,40 Q63,53 52,53 L38,53","M50,53 L64,77"],
+ S:["M62,33 Q57,27 50,27 Q38,27 38,38 Q38,48 50,52 Q63,56 63,66 Q63,77 50,77 Q42,77 37,71"],T:["M36,27 L64,27","M50,27 L50,77"],
+ U:["M37,27 L37,62 Q37,77 50,77 Q63,77 63,62 L63,27"],V:["M35,27 L50,77 L65,27"],W:["M30,27 L40,77 L50,40 L60,77 L70,27"],
+ X:["M36,27 L64,77","M64,27 L36,77"],Y:["M36,27 L50,52 L64,27","M50,52 L50,77"],Z:["M37,27 L63,27 L37,77 L63,77"]};
+// Shared writing pad: animated model from a green dot, finger writing, never scored.
+function writePad(st,strokes,guide,my){
+ st.innerHTML=`<div class="pad"><div class="lines"></div><svg class="strokes" viewBox="0 0 100 100" aria-hidden="true"><g class="ghost" id="ghost"${guide?'':' style="display:none"'}>${strokes.map(d=>`<path d="${d}"/>`).join('')}</g><g id="demo"></g></svg><canvas id="cv" aria-label="Writing pad"></canvas></div><div class="row"><button class="btn" id="clr">Start over</button><button class="btn" id="shw">Show me</button><button class="btn go" id="ok">I wrote it!</button></div>`;
+ const cv=$('#cv'),ctx=cv.getContext('2d'),r0=cv.getBoundingClientRect(),d=devicePixelRatio||1;
+ cv.width=r0.width*d;cv.height=r0.height*d;ctx.scale(d,d);ctx.lineWidth=Math.max(10,r0.width/24);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=ctx.fillStyle='#ff6b57';
+ const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+ let drawing=false,last=null;
+ cv.onpointerdown=e=>{drawing=true;cv.setPointerCapture(e.pointerId);last=pt(e);ctx.beginPath();ctx.arc(last.x,last.y,ctx.lineWidth/2,0,7);ctx.fill()};
+ cv.onpointermove=e=>{if(!drawing)return;const p=pt(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p};
+ cv.onpointerup=cv.onpointercancel=()=>{drawing=false};
+ $('#clr').onclick=()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.restore()};
+ const demo=async()=>{const g=$('#demo');if(!g)return;g.innerHTML='';
+  for(const s of strokes){if(my!==token||!$('#demo'))return;const m=s.match(/M([\d.]+),([\d.]+)/);
+   g.insertAdjacentHTML('beforeend',`<circle cx="${m[1]}" cy="${m[2]}" r="4"/><path d="${s}" pathLength="1"/>`);
+   const p=g.lastElementChild;p.getBoundingClientRect();p.style.transition='stroke-dashoffset .9s linear';p.style.strokeDashoffset='0';await wait(1100)}
+  await wait(900);if($('#demo'))$('#demo').innerHTML=''};
+ $('#shw').onclick=()=>{$('#ghost').style.display='';say('Watch how to write it. Start at the green dot.');demo()};
+ return{demo,done:()=>new Promise(r=>{const b=$('#ok');if(b)b.onclick=r})}}
 
+const LKEY=(pid=PID)=>'bright-steps-letters:'+pid;
+let LREC=null;
+const dayNo=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
+function lrec(){if(!LREC||LREC.pid!==PID){let d={};try{d=JSON.parse(localStorage.getItem(LKEY())||'{}')||{}}catch(e){}
+  LREC=Object.assign({L:{},peek:null,start:0,rounds:0,roundDay:0,roundsToday:0,newDay:0,newN:0,turns:[],grad:false,writes:{},mission:0},d);LREC.pid=PID}
+ return LREC}
+const saveL=()=>{try{const{pid,...r}=LREC;localStorage.setItem(LKEY(),JSON.stringify(r))}catch(e){}};
+const LE=k=>{const R=lrec();return R.L[k]||(R.L[k]={met:false,hits:[],c3:false,known:false,step:0,due:0,seen:0})};
+const isUp=k=>k!==k.toLowerCase();
+const lc=k=>k.toLowerCase();
+// "Known": right on the first try, with no glow, in 3 different rounds over at least 2 days, once with 3 cards.
+function lhit(k,choices,round){const e=LE(k),d=dayNo();e.met=true;
+ if(!e.hits.some(h=>h.r===round))e.hits.push({d,r:round});e.hits=e.hits.slice(-8);if(choices>=3)e.c3=true;
+ if(e.known){if(e.due<=d){e.step=Math.min(3,e.step+1);e.due=d+[1,3,7,14][e.step]}return}
+ if(e.hits.length>=3&&new Set(e.hits.map(h=>h.d)).size>=2&&e.c3){e.known=true;e.step=0;e.due=d+1}}
+function lmiss(k){const e=LE(k);if(e.known){e.step=Math.max(0,e.step-1);e.due=dayNo()+[1,3,7,14][e.step]}}
+const knownSet=up=>{const R=lrec();return Object.keys(R.L).filter(k=>R.L[k].known&&isUp(k)===up)};
+// Letter Lab uses lowercase: letters known here count as already met there.
+const abcKnownLower=()=>new Set(knownSet(false));
+const nameLetters=()=>[...new Set(((curP()&&curP().name)||'').toUpperCase().replace(/[^A-Z]/g,''))];
+const SAMESHAPE=new Set('cosuvwxzkp'.split(''));
+// look-alikes are never both on screen, and never introduced back to back
+const CONF={b:'dpq',d:'bpq',p:'qbd',q:'pbd',n:'uh',u:'n',m:'wn',w:'mv',v:'wy',h:'n',i:'lj',l:'i',j:'i',M:'WN',W:'MV',N:'MZ',E:'F',F:'E',O:'QC',Q:'O',C:'OG',G:'C',P:'R',R:'PB',B:'R',I:'L',L:'I',U:'V',V:'U'};
+const far=(a,b)=>a!==b&&!(CONF[a]||'').includes(b)&&!(CONF[b]||'').includes(a);
+const ABCORDER=()=>{const n=nameLetters().map(lc);return[...n,...GROUPS.flat().filter(c=>!n.includes(c))]};
+function abcAcc(){const t=lrec().turns.slice(-8);return t.length<4?1:t.filter(Boolean).length/t.length}
+function nextNew(){const R=lrec(),ord=ABCORDER(),d=dayNo(),recent=Object.keys(R.L).filter(k=>R.L[k].metDay>=d-1);
+ const ok=k=>!LE(k).met&&!recent.some(r=>!far(r,k));
+ const up=ord.map(c=>c.toUpperCase()).find(ok),
+  lo=ord.find(c=>{const U=LE(c.toUpperCase());return(U.known||(SAMESHAPE.has(c)&&U.met))&&ok(c)});
+ const upK=knownSet(true).length,loMet=Object.keys(R.L).filter(k=>!isUp(k)&&R.L[k].met).length;
+ if(lo&&(!up||loMet<upK))return lo;return up||lo||null}
+function canNew(){const R=lrec(),d=dayNo();if(R.newDay!==d){R.newDay=d;R.newN=0}
+ const active=Object.keys(R.L).filter(k=>R.L[k].met&&!R.L[k].known).length;
+ if(!Object.values(R.L).some(e=>e.met))return true;
+ return R.newN<2&&active<4&&abcAcc()>=.7}
+function distractors(t,n){const R=lrec(),up=isUp(t),pool=Object.keys(R.L).filter(k=>R.L[k].met&&isUp(k)===up&&far(k,t));
+ const base=(up?'SAMTOBXHZ':'samtobxhz').split('').filter(k=>far(k,t));
+ const out=[];for(const k of [...shuffle(pool),...shuffle(base)]){if(out.length>=n)break;if(!out.includes(k)&&out.every(o=>far(o,k)))out.push(k)}return out}
+function planRound(){const R=lrec(),d=dayNo(),turns=[];
+ const met=Object.keys(R.L).filter(k=>R.L[k].met);
+ const active=met.filter(k=>!R.L[k].known),due=met.filter(k=>R.L[k].known&&R.L[k].due<=d),known=met.filter(k=>R.L[k].known);
+ if(R.peek&&!R.peek.done)return[{type:'peek'}];
+ const nm=nameLetters()[0];
+ if(canNew()){const k=nextNew();if(k){turns.push({type:'meet',k});turns.push({type:'find',k})}}
+ if(nm&&R.rounds%4===3&&LE(nm).met)turns.push({type:'myletter',k:nm});
+ const extra=R.rounds%4===1?'write':R.rounds%4===2?'hunt':R.rounds%4===0?'twins':null;
+ const pickFrom=()=>{if(due.length&&Math.random()<.5)return pick(due);const pools=[active,known,met].filter(p=>p.length);return pools.length?pick(pick(pools)):null};
+ if(extra&&turns.length<3){const k=extra==='twins'?pick(met.filter(k=>isUp(k)&&LE(lc(k)).met)):pick(met);if(k)turns.push({type:extra,k})}
+ let guard=0;while(turns.length<4&&guard++<20){const k=pickFrom();if(!k)break;const prev=turns[turns.length-1];if(prev&&prev.k===k&&met.length>1)continue;turns.push({type:'find',k})}
+ if(!turns.length){const k=nextNew()||'S';turns.push({type:'meet',k},{type:'find',k})}
+ return turns.slice(0,4)}
+const ABCPRAISE=['You looked carefully!','You found it! Good looking.','Yes! You kept looking until you found it.','Great looking!'];
+async function abcFind(it,st,my,round){const t=it.k,e=LE(t),R=lrec();
+ const check=e.hits.length>=2&&!e.c3||(e.known&&Math.random()<.5);
+ const opts=shuffle([t,...distractors(t,check?2:1)]);
+ let cue=e.known?0:e.seen===0?2:e.seen===1?1:0;if(!e.known&&abcAcc()<.7&&cue===0)cue=1;e.seen++;
+ st.innerHTML='';const set=choiceSet(st,opts,c=>`<span class="ab">${c}</span>`,'letter abcc');
+ const tb=set.row.querySelector(`[data-v="${t}"]`);
+ if(cue){tb.classList.add(cue===2?'glow':'glow2');if(cue===2)set.row.querySelectorAll('.choice').forEach(b=>{if(b!==tb)b.classList.add('dim')})}
+ tell(['Find the letter',N(lc(t))],isUp(t)?'Find the big letter you hear.':'Find the small letter you hear.');
+ const first=await ask(set,t,v=>{tb.classList.add('hint');return say(["That's",N(lc(v)),{pause:120},'Find',N(lc(t))])},my);
+ if(my!==token)return null;
+ await say([first?pick(ABCPRAISE):'There it is!',N(lc(t))]);
+ const scored=!cue;if(scored){if(first)lhit(t,opts.length,round);else lmiss(t);R.turns=[...R.turns,first].slice(-20)}
+ saveL();return scored?first:null}
+async function abcMeet(it,st,my){const k=it.k,c=lc(k),e=LE(k),R=lrec();
+ st.innerHTML=`<div class="intro"><div class="kw pop"><span class="emo">${L[c][2]}</span><span>${L[c][1]}</span></div><button class="btn bigl ab meetl" id="ml">${c.toUpperCase()}${c}</button></div><div class="row"><button class="btn" id="hearL">Hear it again</button><button class="btn go" id="nx">Next</button></div>`;
+ const line=['This is the letter',N(c),{pause:150},'It says',S(c),c==='x'?'like at the end of fox.':`like ${L[c][1]}.`];
+ const mine=nameLetters()[0]===k.toUpperCase()&&isUp(k);
+ $('#hearL').onclick=$('#ml').onclick=()=>say(line);
+ tell(mine?["Here's your letter!",{pause:150},...line]:line,mine?'This letter starts your name!':'Meet a new letter!');
+ await new Promise(r=>{const b=$('#nx');if(b)b.onclick=r});if(my!==token)return null;
+ if(!e.met){e.met=true;e.metDay=dayNo();R.newN++}if(!R.start)R.start=dayNo();saveL();return null}
+async function abcTwins(it,st,my){const U=it.k.toUpperCase(),t=lc(U),opts=shuffle([t,...distractors(t,1)]);
+ st.innerHTML=`<div class="bigl ab">${U}</div>`;const set=choiceSet(st,opts,c=>`<span class="ab">${c}</span>`,'letter abcc');
+ const tb=set.row.querySelector(`[data-v="${t}"]`);
+ tell(['Big',N(t),{pause:100},'Find the small letter that matches.'],'Find the small letter that matches.');
+ const first=await ask(set,t,v=>{tb.classList.add('hint');return say(["That's",N(v),{pause:120},'Find the small',N(t)])},my);
+ if(my!==token)return null;await say([first?'They match! Big and small.':'There it is!',N(t)]);return null}
+async function abcHunt(it,st,my,name){const t=it.k,up=isUp(t),fonts=['f1','f2','f3'];
+ const others=distractors(t,5);while(others.length<6)others.push(pick(others.length?others:[up?'O':'o']));
+ const cells=shuffle([t,t,t,...others.slice(0,6)]);let left=3;
+ st.innerHTML=`${name?`<div class="nametiles ab">${name.map(c=>`<i class="${c===t?'me':''}">${c}</i>`).join('')}</div>`:''}<div class="hunt">${cells.map((c,i)=>`<button class="btn ab ${fonts[i%3]}" data-v="${c}">${c}</button>`).join('')}</div>`;
+ tell(name?['Your name starts with',N(lc(t)),{pause:120},'Tap every',N(lc(t)),'you can find.']:['Tap every',N(lc(t)),'you can find.'],'Tap every letter that matches.');
+ await new Promise(res=>{st.querySelector('.hunt').onclick=async e=>{const b=e.target.closest('[data-v]');if(!b||b.classList.contains('found'))return;
+  if(b.dataset.v===t){b.classList.add('found');left--;say(N(lc(t)));if(!left){st.querySelector('.hunt').onclick=null;await wait(500);res()}}
+  else{b.classList.remove('wig');b.offsetWidth;b.classList.add('wig');say(["That's",N(lc(b.dataset.v))])}}});
+ if(my!==token)return null;await say('You found them all!');return null}
+async function abcWrite(it,st,my){const k=it.k,R=lrec(),n=R.writes[k]||0,guide=n<2;
+ const pad=writePad(st,isUp(k)?USTROKES[k]:STROKES[k],guide,my);
+ await tell(['Write the letter',N(lc(k)),'with your finger.'],isUp(k)?'Write the big letter with your finger.':'Write the small letter with your finger.');
+ if(guide&&my===token){say('Watch how to write it. Start at the green dot.');await pad.demo()}
+ await pad.done();if(my!==token)return null;R.writes[k]=n+1;saveL();await say(['Nice writing! You made the letter',N(lc(k))]);return null}
+/* Letter Peek: a short, untimed check with a grown-up, so children start where they are. */
+async function abcPeek(st,my){const R=lrec(),nm=nameLetters()[0];
+ st.innerHTML=`<h2>Letter Peek</h2><p class="big" style="max-width:30ch">A 2-minute look at which letters your child already knows. No timer, and not knowing is fine.</p><div class="row"><button class="btn go" id="gu">A grown-up is here</button><button class="btn" id="so">Just me</button></div>`;
+ tell('Let’s take a peek at some letters!','Grown-ups: is someone with your child?');
+ const mode=await new Promise(r=>{$('#gu').onclick=()=>r('g');$('#so').onclick=()=>r('s')});if(my!==token)return;
+ if(nm){const o=shuffle([nm,...distractors(nm,1)]);st.innerHTML='';const set=choiceSet(st,o,c=>`<span class="ab">${c}</span>`,'letter abcc');
+  set.row.querySelector(`[data-v="${nm}"]`).classList.add('glow');
+  tell('Which letter starts your name?','Which letter starts your name?');await ask(set,nm,()=>say('Look for the glowing one.'),my);if(my!==token)return;
+  LE(nm).met=true;await say(["Yes! That's your letter,",N(lc(nm))])}
+ const pool=k=>shuffle(k.split('').filter(c=>c!==nm&&lc(c)!==lc(nm||'')));
+ const ups=pool('ABCDEFGHIJKLMNOPQRTUVWXYZ').slice(0,4),los=[...shuffle(['s','a','t','p']).slice(0,2),...pool('bcdefghijklmnoqruvwxyz').slice(0,2)];
+ const items=[...ups,...shuffle(los)],got=[];
+ for(let i=0;i<items.length;i++){if(my!==token)return;const t=items[i];
+  if(i===4&&got.filter(Boolean).length<=1)break;
+  if(mode==='g'){st.innerHTML=`<div class="bigl ab">${t}</div><p class="sub">Grown-up: did your child say the letter’s name?</p><div class="row"><button class="btn go" id="py">Said it</button><button class="btn" id="pn">Not yet</button></div>`;
+   tell('What letter is this?','What letter is this?');got.push(await new Promise(r=>{$('#py').onclick=()=>r(true);$('#pn').onclick=()=>r(false)}))}
+  else{const o=shuffle([t,...distractors(t,2)]);st.innerHTML='';const set=choiceSet(st,o,c=>`<span class="ab">${c}</span>`,'letter abcc');
+   tell(['Tap the letter',N(lc(t))],'Tap the letter you hear.');const b=await set.wait();got.push(b.dataset.v===t)}
+  if(my!==token)return;await say(pick(['Thank you!','Okay!','Next one!']))}
+ const score=got.filter(Boolean).length,need=mode==='g'?4:6,d=dayNo();
+ items.forEach((t,i)=>{if(got[i]){const e=LE(t);e.met=true;e.metDay=d-2;e.hits=[{d:d-1,r:-1}];if(mode==='g')e.c3=true}});
+ const satp=items.filter((t,i)=>'satp'.includes(t)&&got[i]).length,ready=score>=need&&satp>=2&&got.length===8;
+ R.peek={done:true,day:d,score,of:got.length,mode,ready};if(!R.start)R.start=d;saveL();
+ st.innerHTML=`${STAR}<h2>Thanks for peeking!</h2><p class="big" style="max-width:32ch">${ready?'Your child knows lots of letters already. Letter Lab is a great fit.':'ABC Start will begin with the letters your child knows and add new ones slowly.'}</p><div class="row"><button class="btn${ready?'':' go'}" id="pa1">Play ABC Start</button><button class="btn${ready?' go':''}" id="pa2">Go to Letter Lab</button></div><p class="stats">Grown-ups: ${score} of ${got.length} letters named${mode==='s'?' (picked, playing alone)':''}. You can run Letter Peek again from the Grown-ups area.</p>`;
+ tell('Thank you for peeking at letters with me!','Thanks for peeking!');
+ const go=await new Promise(r=>{$('#pa1').onclick=()=>r('abc');$('#pa2').onclick=()=>r('letters')});if(my!==token)return;
+ if(go==='letters'){R.grad='peek';saveL();placeLetterLab();play('letters')}else abcPlay()}
+function placeLetterLab(){const P=prog.letters;if(!P)return;const kn=abcKnownLower();
+ let lvl=0;while(lvl<GROUPS.length-1&&GROUPS[lvl].every(c=>kn.has(c)))lvl++;
+ for(const c of kn)if(!P.intro.includes(c))P.intro.push(c);
+ if(lvl>P.level){P.level=Math.min(lvl,edMax('letters'));P.mastered=Math.max(P.mastered,lvl);P.hist=[]}save()}
+function abcStage(){const R=lrec(),u=knownSet(true).length;let m=0;
+ if(R.peek&&R.peek.done)m=1;if(m===1&&u>=5)m=2;if(m===2&&u>=10)m=3;if(R.grad)m=4;return m}
+function syncAbcProg(){const P=prog.abc;if(!P)return;P.mastered=abcStage();P.level=Math.min(P.mastered,3)}
+const MISSIONS=c=>[`Find ${c} on a cereal box, a sign or a shirt.`,`Draw a big ${c} together in the air with your fingers.`,`Look for ${c} in a picture book at bedtime.`,`Make ${c} with play-dough, string or blocks.`];
+async function abcPlay(){
+ stop();screen='play';const my=token,R=lrec(),d=dayNo();syncAbcProg();
+ if(!R.peek){R.peek={done:false};saveL()}
+ if(!R.peek.done){shell(0,4);await abcPeek($('#stage'),my);return}
+ if(R.roundDay!==d){R.roundDay=d;R.roundsToday=0}
+ const round=R.rounds+1,turns=planRound(),P=prog.abc;let n=0;
+ for(const it of turns){if(my!==token)return;shell(n,4);const st=$('#stage');let res=null;
+  if(it.type==='meet')res=await abcMeet(it,st,my);
+  else if(it.type==='find')res=await abcFind(it,st,my,round);
+  else if(it.type==='twins')res=await abcTwins(it,st,my);
+  else if(it.type==='hunt')res=await abcHunt(it,st,my);
+  else if(it.type==='myletter')res=await abcHunt(it,st,my,[...((curP().name||'').toUpperCase().replace(/[^A-Z]/g,''))]);
+  else if(it.type==='write')res=await abcWrite(it,st,my);
+  if(my!==token)return;n++;
+  if(res===true||res===false){P.answered++;if(res)P.right++;P.recent=[...P.recent,res].slice(-20)}
+  save();await wait(300)}
+ if(my!==token)return;
+ R.rounds=round;R.roundsToday++;saveL();
+ const wasGrad=R.grad,U=knownSet(true).length,lo=abcKnownLower();
+ if(!wasGrad&&U>=15&&lo.size>=10&&['s','a','t','p'].every(c=>lo.has(c))){R.grad=true;saveL();placeLetterLab();syncAbcProg();save();
+  shell(4,4);$('#stage').innerHTML=`${STAR}<h2>You did it!</h2><p class="big">You know ${U} big letters and ${lo.size} small letters. Letter Lab is open!</p><div class="row"><button class="btn go" id="ll">Go to Letter Lab</button><button class="btn" id="hm">Home</button></div>`;
+  $('#ll').onclick=()=>play('letters');$('#hm').onclick=home;tell('You worked so hard on your letters! You are ready for Letter Lab.','You did it!');return}
+ syncAbcProg();save();
+ const ks=Object.keys(R.L).filter(k=>R.L[k].met&&isUp(k)),mk=ks.length?pick(ks):'S',lots=R.roundsToday>=3;
+ shell(4,4);const st=$('#stage');
+ st.innerHTML=`${STAR}<h2>Great letter play!</h2><p class="big">${lots?'That’s lots of letters for today. Time for a break!':'You can play again or take a break.'}</p>
+ ${recallTip('abc')}<div class="mission"><b>Grown-up mission:</b> ${pick(MISSIONS(mk))} <button class="btn small" id="msd">We did it!</button></div>
+ <div class="row"><button class="btn${lots?'':' go'}" id="pa">Play again</button><button class="btn" id="sg">ABC song</button><button class="btn${lots?' go':''}" id="hm">Home</button></div>`;
+ $('#msd').onclick=()=>{R.mission=(R.mission||0)+1;saveL();$('#msd').outerHTML='<b> ✓ Done!</b>';say('Great job finding letters together!')};
+ $('#pa').onclick=abcPlay;$('#sg').onclick=abcSong;$('#hm').onclick=home;
+ tell(lots?'You worked so hard on your letters today! Time for a break.':'Great letter play! You can play again, or take a break.','Great letter play!')}
+/* ABC Sing-Along: each letter lights up as its name is said; L M N O P is slowed down so it isn't one word. */
+const songGrid=()=>{const mine=new Set(nameLetters());return`<div class="song ab">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>`<span class="${mine.has(c)?'mine':''}" data-c="${c}">${c}</span>`).join('')}</div>`};
+async function runSong(my){await say('Let’s say the A B C together!');
+ for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){if(my!==token)return false;const el=app.querySelector(`.song [data-c="${c}"]`);if(!el)return false;el.classList.add('on');
+  await playClip('n:'+lc(c));await wait('LMNOP'.includes(c)?380:'GPV'.includes(c)?420:120);el.classList.remove('on')}
+ if(my===token)await say('You said the whole alphabet!');return true}
+async function abcSong(){stop();screen='play';const my=token;
+ app.innerHTML=`<div class="bar"><button class="btn icon" id="homeB" aria-label="Home">${HOME}</button><span></span><button class="btn" id="sga">Again</button></div><p class="prompt" id="prompt">Say the letters with me!</p><div class="stage">${songGrid()}<button class="btn go" id="sgb">Back to ABC Start</button></div>`;
+ $('#homeB').onclick=home;$('#sgb').onclick=abcPlay;$('#sga').onclick=abcSong;runSong(my)}
+/* ABC warm-up: before playing, grown-up and child say the alphabet together, then recall last time. */
+const WARMED=new Set();
+const warmOn=()=>{try{return localStorage.getItem('bright-steps-warmup')!=='0'}catch(e){return true}};
+// Silent on purpose: the grown-up and child sing together. The letters only light up at a steady pace to point along.
+async function lightLetters(my){for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){if(my!==token)return;const el=app.querySelector(`.song [data-c="${c}"]`);if(!el)return;
+  el.classList.add('on');await wait(650);el.classList.remove('on');if('GPSV'.includes(c))await wait(450)}}
+function warmup(){stop();screen='warm';const my=token;WARMED.add(PID);
+ app.innerHTML=`<header class="top"><div><h1>ABC warm-up</h1><p class="sub">Sing the ABCs together before you play.</p></div></header>
+ <div class="stage">${songGrid()}<div class="row"><button class="btn go" id="wgo">Light up the letters</button><button class="btn" id="wplay">Let’s play!</button></div></div>
+ <div class="note"><b>Grown-up:</b> sing the ABCs together with your child. Tap <b>Light up the letters</b> and point as each one lights, or tap the letters yourselves. Go slowly at L, M, N, O, P. Then ask, <i>“What do you remember from last time?”</i> and wait a few seconds before helping. Remembering on their own is what makes it stick.</div>`;
+ app.querySelector('.song').onclick=e=>{const el=e.target.closest('[data-c]');if(el){el.classList.add('on');setTimeout(()=>el.classList.remove('on'),600)}};
+ $('#wgo').onclick=async()=>{const b=$('#wgo');b.disabled=true;await lightLetters(my);if(my===token&&$('#wgo')){b.disabled=false;b.textContent='Light them again'}};
+ $('#wplay').onclick=home}
+const enterEdition=e=>{useEdition(e);if(warmOn()&&!WARMED.has(PID))warmup();else home()};
+const abc={title:'ABC Start',color:'#8a4fd8',glyph:'<span class="ab">ABC</span>',hello:'ABC Start',custom:abcPlay,noReview:true,
+ levels:[{name:'Letter Peek',talk:'a letter peek'},{name:'First 5 big letters',talk:'more letters'},{name:'10 big letters',talk:'more letters'},{name:'15 big and 10 small letters',talk:'Letter Lab'}],
+ tip:'Point to letters in books and on signs, especially the ones in your child’s name. Say the name and the sound together: “That’s M. M says /m/, like moon.”',
+ gen(){return{}},async render(){return null}};
+function abcGarden(){const R=lrec(),A_=k=>{const e=R.L[k];return e&&e.known?'k':e&&e.met?'m':''};
+ const row=s=>`<div class="garden ab">${s.split('').map(c=>`<span class="${A_(c)}">${c}</span>`).join('')}</div>`;
+ const U=knownSet(true).length,lo=knownSet(false).length,d=dayNo();
+ const slow=R.start&&d-R.start>=56&&R.rounds>=15&&U<5;
+ const recheck=R.peek&&R.peek.done&&d-R.peek.day>=28;
+ return`<section class="how"><h2>Letter garden: ${esc(pname(curP()))}</h2><p>Letters grow here as your child learns them. <span class="lg k">A</span> known &nbsp;<span class="lg m">A</span> practicing &nbsp;<span class="lg">A</span> coming later</p>
+ ${row('ABCDEFGHIJKLMNOPQRSTUVWXYZ')}${row('abcdefghijklmnopqrstuvwxyz')}
+ <p class="stats">${U} big and ${lo} small letters known. ${R.grad?'ABC Start is done: Letter Lab is the next step, and ABC Start stays open for review.':'ABC Start moves on to Letter Lab at about 15 big and 10 small letters, including s, a, t and p.'}${R.mission?` Grown-up missions done: ${R.mission}.`:''}</p>
+ ${nameLetters().length?'':'<p><b>Tip:</b> add your child’s name under Children below. ABC Start begins with the letters in their name.</p>'}
+ ${recheck?'<p><b>It’s been about a month.</b> A new Letter Peek shows how far your child has come.</p>':''}
+ ${slow?'<p><b>A gentle note:</b> every child learns letters at their own pace. If letters still aren’t sticking after a couple of months of regular play, or reading difficulties run in your family, it’s worth mentioning to your child’s preschool teacher or doctor. An early check is simple and nothing to worry about.</p>':''}
+ <div class="row" style="justify-content:flex-start"><button class="btn" id="repeek">Do a Letter Peek</button>${R.grad?'':'<button class="btn" id="skipabc">My child is ready for Letter Lab</button>'}</div><p id="abcmsg" class="stats" role="status"></p></section>`}
+function abcGardenUI(){const rp=$('#repeek');if(!rp)return;
+ rp.onclick=()=>{const R=lrec();R.peek={done:false};saveL();abcPlay()};
+ const sk=$('#skipabc');if(sk)sk.onclick=()=>{const R=lrec();R.grad='parent';saveL();placeLetterLab();syncAbcProg();save();$('#abcmsg').textContent='Done. ABC Start is marked complete, and it stays open for review.';sk.remove()}}
+function sheetABC(){const R=lrec(),nm=(curP().name||'').trim(),ks=Object.keys(R.L).filter(k=>isUp(k)&&R.L[k].met).map(lc);
+ const ls=ks.length?ABCORDER().filter(c=>ks.includes(c)):['s','a','t','p'];
+ const pages=[`<div class="abccover"><h1>${nm?esc(nm)+'’s':'My'} ABC Book</h1><p class="ab bigname">${esc(nm.toUpperCase())||'&nbsp;'}</p><p>Read this book together. Point to each letter, say its name and its sound, and let your child draw on every page.</p></div>`];
+ for(let i=0;i<ls.length;i+=2)pages.push(ls.slice(i,i+2).map(c=>`<div class="abcpg"><div class="abch"><span class="ab abcbig">${c.toUpperCase()}${c}</span><span class="pic2">${L[c][2]}</span><span class="abckw">${L[c][1]}</span></div><div class="tline ab"><span class="tm">${c.toUpperCase()}</span>${A(3,0).map(()=>`<span class="tt">${c.toUpperCase()}</span>`).join('')}<span class="tgap"></span></div><div class="drawbox">Draw something that starts with ${c.toUpperCase()}.</div><p class="small"><b>Read together:</b> “This is ${c.toUpperCase()}. ${c.toUpperCase()} says /${L[c][0]}/, like ${L[c][1]}. Can you find another ${c.toUpperCase()}?”</p></div>`).join(''));
+ return{kid:'',pages}}
+const ACT={abc,letters,words,teams,numbers,math};
+
+/* ---------- a letter for grown-ups, and the privacy notice ---------- */
+const LETTER_HTML=`<div class="letter"><h2>Dear grown-up,</h2>
+<p>Thank you for learning with your child. Bright Steps works best as something you do <b>together</b>, not something your child does alone. Please sit with them while they play.</p>
+<h3>Sit side by side</h3><p>Five to ten minutes together is plenty. Your voice and your attention teach more than any app. Talk about what you see: “That’s M, like in Mommy!”</p>
+<h3>Start with the ABCs</h3><p>Before each session, say the alphabet together while the letters light up on the warm-up screen. Point to each one. Slow down at L, M, N, O, P so they don’t blur into one word.</p>
+<h3>Help your child remember</h3><ul>
+<li><b>Ask before you tell.</b> “What letter is this?” Wait five seconds before helping. Pulling an answer from memory makes it stick far better than hearing it again.</li>
+<li><b>Come back tomorrow.</b> A few minutes a day beats one long session. Start each day by asking, “What do you remember from last time?”</li>
+<li><b>Ask “How do you know?”</b> “How did you know that was S?” “It looks like a snake and says sss!” Explaining links new learning to what they already know.</li>
+<li><b>Make a picture link.</b> S is for sun, M is for moon. Draw the letter in the air, on your child’s back or in sand while saying its name and sound.</li>
+<li><b>Let them teach you.</b> Pretend you forgot: “Which one is B again?” Teaching back is one of the best ways to remember.</li></ul>
+<h3>Let mistakes be okay</h3><p>When your child taps a wrong answer, the app calmly shows the right one. Do the same: not “No!”, but “That’s B. Let’s find M.” Praise effort (“You looked so carefully!”) rather than “You’re so smart.”</p>
+<h3>Stop while it’s fun</h3><p>One or two rounds a day is enough. Stop if your child is tired, tapping quickly at random, or upset. End on something they got right.</p>
+<h3>Keep reading together</h3><p>Bright Steps is practice, not a replacement for books. Read aloud every day, run your finger under the words, and let your child spot letters they know. Try the grown-up missions and printable activities to take learning off the screen.</p>
+<h3>Every child has their own pace</h3><p>Some four-year-olds know two letters and some know twenty. Both are normal. If letters still aren’t sticking after a couple of months of regular practice, or reading difficulties run in your family, mention it to your child’s teacher or doctor. An early check is simple and nothing to worry about.</p></div>`;
+const PRIVACY_HTML=`<div class="letter"><h2>Privacy comes first</h2>
+<p>Bright Steps puts your child’s privacy ahead of convenience, on purpose. Many apps store children’s progress in the cloud so it can sync between devices, recover after a lost phone, or send reports to your email. That is convenient, but it means a company holds information about your child. Bright Steps doesn’t.</p>
+<ul><li><b>No accounts, ads, tracking or purchases.</b> Nothing about your child is collected or sent anywhere.</li>
+<li><b>Everything stays on this phone:</b> children’s names, progress, and any letter sounds you record.</li>
+<li><b>The trade-off:</b> there is no backup and no syncing. Uninstalling the app or clearing its data erases progress for good, and a new phone starts fresh.</li>
+<li><b>When it goes online:</b> only to check GitHub for app updates, and if you pick a phone voice marked “online”, which sends the words being read aloud to that voice provider (such as Google). Choose an “on phone” voice to keep everything offline.</li>
+<li><b>Microphone:</b> used only while a grown-up holds Record in the Grown-ups area. Recordings never leave the phone.</li></ul>
+<h3>⚠️ Please choose privacy too</h3><ul>
+<li>Anyone who can unlock this phone can open Bright Steps and see children’s names and progress. Use a first name or a nickname, never a full name.</li>
+<li>Prefer “on phone” voices over online ones.</li>
+<li>Use Android’s screen pinning or a child profile so your child stays inside the app and can’t reach other apps, the web or your accounts.</li>
+<li>Be wary of any learning app that asks for your child’s full name, birthday, photo or location. A child’s data is easier to share than to take back.</li></ul></div>`;
+function welcomeScreen(next){const first=!!next;stop();screen=first?'welcome':'voice';
+ app.innerHTML=`${first?'':'<div class="bar"><button class="btn" id="wback">← Grown-ups</button></div>'}<h1 style="margin-top:20px">Welcome, grown-ups</h1><p class="sub">Please read this before your child plays. It takes about three minutes.</p>
+ <section class="how">${LETTER_HTML}</section><section class="how">${PRIVACY_HTML}</section>
+ <div class="foot row"><button class="btn" id="wprint">Print this letter</button>${first?'<button class="btn go" id="wok">I’ve read it. Let’s start!</button>':''}</div>`;
+ if(!first)$('#wback').onclick=parent;
+ $('#wprint').onclick=()=>{let root=$('#printroot');if(!root){root=document.createElement('div');root.id='printroot';document.body.appendChild(root)}
+  root.innerHTML=`<div class="sheet lsheet">${LETTER_HTML}</div><div class="sheet lsheet">${PRIVACY_HTML}</div>`;
+  if(NATIVE&&NATIVE.printPage)NATIVE.printPage('Bright Steps – a letter for grown-ups');else try{window.print()}catch(e){}};
+ if(first)$('#wok').onclick=()=>{try{localStorage.setItem('bright-steps-welcome','1')}catch(e){}next()}}
+// After each round: one remembering question for the grown-up to ask.
+const RECALL={abc:['Ask: “Which letter did we meet today? What sound does it make?” Wait before helping.','Ask: “Where could we find that letter at home?”','Ask: “How did you know which one it was?”'],
+ letters:['Cover the screen and ask: “What letter did you just practice? What does it say?”','Ask: “How did you know it was that letter?”','Ask: “Can you think of a word that starts with that sound?”'],
+ words:['Cover the screen and ask: “What word did you build? Can you spell it back to me?”','Ask: “How did you work out that word?”','Ask: “Can you change one sound to make a new word?”'],
+ numbers:['Ask: “What number did you land on? What’s one more?”','Ask: “How did you know where you’d land?”','Ask: “Count on from 7 for me.”'],
+ math:['Ask: “Tell me one story you solved. How did you figure it out?”','Ask: “What’s another way to make that number?”','Make up a story problem together at dinner.'],
+ teams:['Ask: “What sound do those letters make together? Can you think of a word with it?”','Ask: “How did you know how to read that word?”','Hunt for that letter team in a book together.']};
+const recallTip=k=>`<div class="mission"><b>Grown-up: help them remember.</b> ${pick(RECALL[k]||RECALL.letters)}</div>`;
 /* ---------- screens ---------- */
 let token=0,screen='home';
-window.__back=()=>{if(screen==='who'||(screen==='splash'&&PROFILES.length<2))return false;if(screen==='splash')whoScreen();else if(screen==='home')splash();else if(screen==='voice')parent();else home();return true};
+window.__back=()=>{if(screen==='who'||screen==='welcome'||(screen==='splash'&&PROFILES.length<2))return false;if(screen==='splash')whoScreen();else if(screen==='home'||screen==='warm')splash();else if(screen==='voice')parent();else home();return true};
 /* ---------- child profiles: each child has separate progress in each app ---------- */
 // The first child ("p1") keeps the original storage keys, so progress from before profiles existed stays theirs.
 const KIDCOL=['#3a5bd9','#12968a','#c0428a','#f28c00','#6b4fd8','#d9483b'];
@@ -602,12 +910,12 @@ function splash(){
  const me=curP();
  app.innerHTML=`<header class="top"><div><h1>Hi, ${esc(pname(me))}!</h1><p class="sub">Which Bright Steps today?</p></div>${PROFILES.length>1?'<button class="btn small" id="whoB">Switch player</button>':''}</header>
  <div class="cards eds">${['k','1'].map(e=>`<button class="btn card" data-e="${e}" style="--c:${e==='k'?'#f28c00':'#3a5bd9'}"><span class="glyph">${e==='k'?'K':'1'}</span><span class="meta"><span class="ct">${ED[e].title}</span><span class="step">${ED[e].grade} · ${ED[e].sub}${last===e?' · <b>last used</b>':''}</span></span></button>`).join('')}</div>
- <p class="note">Reading together matters most. Bright Steps is practice to share, not a replacement for reading with a parent, grandparent or older sibling.</p>`;
- app.querySelector('.eds').onclick=e=>{const c=e.target.closest('[data-e]');if(c){useEdition(c.dataset.e);home()}};
+ <p class="note">Reading together matters most. Bright Steps is practice to share, not a replacement for reading with a parent, grandparent or older sibling. Please sit with your child while they play.</p>`;
+ app.querySelector('.eds').onclick=e=>{const c=e.target.closest('[data-e]');if(c)enterEdition(c.dataset.e)};
  if($('#whoB'))$('#whoB').onclick=whoScreen}
 const stop=()=>{token++;instr='';clearTimeout(idleT);hush()};
 function home(){
- stop();screen='home';
+ stop();screen='home';if(prog.abc)syncAbcProg();
  app.innerHTML=`<header class="top"><div><h1>${ED[EDN].title}</h1><p class="sub">${ED[EDN].grade}: ${ED[EDN].sub}</p></div><button class="btn icon" id="hear" aria-label="Hear instructions">${SPK}</button></header>
  <div class="cards">${KEYS.map(k=>{const a=ACT[k],P=prog[k],lo=edMin(k),hi=edMax(k),n=hi-lo+1,done=P.mastered>hi;
   return`<button class="btn card" data-k="${k}" style="--c:${a.color}"><span class="glyph">${a.glyph}</span><span class="meta"><span class="ct">${a.title}</span><span class="dots" aria-label="${Math.max(0,Math.min(P.mastered,hi+1)-lo)} of ${n} steps done">${a.levels.slice(lo,hi+1).map((_,j)=>{const i=lo+j;return`<span class="dot${i<P.mastered?' on':''}${i===P.level&&!done?' cur':''}"></span>`}).join('')}</span><span class="step">${done?'Every step done!':`Step ${P.level+1}: ${a.levels[P.level].name}`}</span></span></button>`}).join('')}</div>
@@ -622,12 +930,13 @@ function home(){
   document.body.appendChild(bg);
   bg.onclick=e=>{const b=e.target.closest('[data-v]');if(b&&+b.dataset.v===ans){bg.remove();parent()}else if(b||e.target.id==='gx'||e.target===bg)bg.remove()}};
 }
-function shell(n){
- app.innerHTML=`<div class="bar"><button class="btn icon" id="homeB" aria-label="Home">${HOME}</button><div class="pips" aria-label="${n} of ${ROUND} done">${A(ROUND,0).map((_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><button class="btn icon" id="again" aria-label="Hear again">${SPK}</button></div><p class="prompt" id="prompt"></p><div class="stage" id="stage"></div>`;
+function shell(n,tot=ROUND){
+ app.innerHTML=`<div class="bar"><button class="btn icon" id="homeB" aria-label="Home">${HOME}</button><div class="pips" aria-label="${n} of ${tot} done">${A(tot,0).map((_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><button class="btn icon" id="again" aria-label="Hear again">${SPK}</button></div><p class="prompt" id="prompt"></p><div class="stage" id="stage"></div>`;
  $('#homeB').onclick=home;$('#again').onclick=()=>say(instr);
 }
 const levelUpReady=h=>(h.length===3&&h.every(Boolean))||(h.length>=5&&h.slice(-5).filter(Boolean).length>=4);
 async function play(k){
+ if(ACT[k].custom)return ACT[k].custom();
  stop();screen='play';const my=token,a=ACT[k],P=prog[k];let n=0,wrongRun=0;
  while(n<ROUND){
   // About 3 in 10 turns revisit something this child missed; another 1 in 4 review an earlier step.
@@ -640,11 +949,11 @@ async function play(k){
   if(it.type!=='intro')n++;
   if(res===true||res===false){
    P.answered++;if(res)P.right++;P.recent=[...P.recent,res].slice(-20);wrongRun=res?0:wrongRun+1;
-   const wk=a.key&&a.key(it);if(wk){P.weak=P.weak.filter(x=>x!==wk);if(!res)P.weak=[...P.weak,wk].slice(-10)}
-   if(!review){P.hist.push(res);if(levelUpReady(P.hist)){const old=P.level;P.mastered=Math.max(P.mastered,old+1);P.hist=[];if(old<edMax(k))P.level=old+1;save();await levelUp(a,P,old,n,my,k);if(my!==token)return}}}
+   if(a.onResult)a.onResult(P,it,res);const wk=a.key&&a.key(it);if(wk){P.weak=P.weak.filter(x=>x!==wk);if(!res)P.weak=[...P.weak,wk].slice(-10)}
+   if(!review){P.hist.push(res);if(a.ready?a.ready(P):levelUpReady(P.hist)){const old=P.level;P.mastered=Math.max(P.mastered,old+1);P.hist=[];if(old<edMax(k))P.level=old+1;save();await levelUp(a,P,old,n,my,k);if(my!==token)return}}}
   save();await wait(300);if(my!==token)return}
  shell(ROUND);const st=$('#stage');
- st.innerHTML=`${STAR}<h2>Great practicing!</h2><p class="big">You can play again or take a break.</p><div class="row"><button class="btn go" id="pa">Play again</button><button class="btn" id="hm">Home</button></div>`;
+ st.innerHTML=`${STAR}<h2>Great practicing!</h2><p class="big">You can play again or take a break.</p>${recallTip(k)}<div class="row"><button class="btn go" id="pa">Play again</button><button class="btn" id="hm">Home</button></div>`;
  $('#pa').onclick=()=>play(k);$('#hm').onclick=home;
  tell('Great practicing! You can play again, or take a break.','Great practicing!');
 }
@@ -657,11 +966,16 @@ async function levelUp(a,P,old,n,my,k){
 function parent(){
  stop();screen='parent';
  app.innerHTML=`<div class="bar"><button class="btn" id="back">← Back to games</button></div>
- <h1 style="margin-top:20px">Grown-ups</h1><p class="sub">Showing <b>${esc(pname(curP()))}</b>’s progress in ${ED[EDN].title}. Progress is saved on this device only. Nothing is sent anywhere.</p>
+ <h1 style="margin-top:20px">Grown-ups</h1><p class="sub">Showing <b>${esc(pname(curP()))}</b>’s progress in ${ED[EDN].title}. Progress is saved on this phone only. Nothing is sent anywhere, and there’s no backup: privacy over convenience.</p>
  <div class="plist">${KEYS.map(k=>{const a=ACT[k],P=prog[k],n=a.levels.length,acc=P.recent.length?`${Math.round(P.recent.filter(Boolean).length/P.recent.length*100)}% right on first try lately`:'not started yet';
   return`<article class="pcard" style="--c:${a.color}"><h3>${a.title}</h3><p>${P.mastered>=n?'All steps mastered':`Working on step ${P.level+1}: ${a.levels[P.level].name}`}</p><div class="meter"><i style="width:${P.mastered/n*100}%"></i></div><p class="stats">${P.mastered} of ${n} steps mastered · ${P.answered} answers · ${acc}</p>${a.label&&P.weak.length?`<p><b>Extra practice on:</b> ${[...new Set(P.weak.map(a.label))].join(', ')}</p>`:''}<p><b>Play together:</b> ${a.tip}</p><details><summary>All steps</summary><ol>${a.levels.map((l,i)=>`<li class="${i<P.mastered?'ok':''}">${l.name}</li>`).join('')}</ol></details></article>`}).join('')}</div>
+ ${KEYS.includes('abc')?abcGarden():''}
+ <section class="how"><h2>Before you play</h2><p>Bright Steps works best with a grown-up sitting alongside. Read the letter for grown-ups for how to help your child remember what they learn, and the privacy notice for what stays on this phone.</p>
+ <div class="row" style="justify-content:flex-start"><button class="btn go" id="lttr">Letter for grown-ups and privacy</button></div>
+ <p style="margin-top:12px"><label><input type="checkbox" id="warmck" ${warmOn()?'checked':''}> Start each visit with the ABC warm-up (silent, so you sing it together)</label></p></section>
  <section class="how"><h2>How Bright Steps teaches</h2><ul>
- <li>A new step unlocks after 4 of 5 right on the first try, or 3 in a row on arrival, so children who already know a step move up quickly.</li>
+ <li>ABC Start is for children who know only a few letters. It starts with a 2-minute Letter Peek, then teaches capital letters first, beginning with your child’s name, two new letters a day at most. It uses two big cards, and a glow shows the answer until the letter is familiar. A letter counts as known only after your child gets it right without help in three different rounds, on at least two days.</li>
+ <li>In Letter Lab, a step unlocks when every new letter has been right on the first try twice out of three cards, and 4 of the last 5 answers were right, so lucky guesses can’t move a child on. New letters arrive two at a time. In the other games a step unlocks after 4 of 5 right on the first try, or 3 in a row on arrival.</li>
  <li>About 1 in 4 questions reviews an earlier step, and anything your child misses comes back for extra practice until they get it right.</li>
  <li>From the path to 20 on, Number Path asks “Where will you land?” before your child counts on to check.</li>
  <li>Letter writing starts with an animation showing the stroke order, beginning at a green dot.</li>
@@ -670,7 +984,7 @@ function parent(){
  <li>In Word Builder the picture stays hidden until the word is built or read, so children decode instead of guessing.</li>
  <li>Number Path uses a straight numbered board and has children count on from their square. On phones it shows ten squares at a time so they're big enough to tap.</li>
  <li>Story Math covers kindergarten (to 5) through first grade (to 10, plus doubles and making ten), and teaches subtraction as finding the missing part.</li>
- <li>No ads, timers, streaks, purchases or outside links. Sessions end after 6 turns with a natural stopping point.</li>
+ <li>No ads, timers, streaks, purchases or outside links. Sessions end after 6 turns (4 in ABC Start) with a natural stopping point, and a question for you to ask that helps your child remember.</li>
  <li>Letter sounds are a real recorded voice from the Feed the Monster phonics app. Other speech uses your device’s voice. You can also record your own.</li></ul></section>
  <p class="stats" style="margin-top:20px">Letter sounds: recordings from Feed the Monster by Curious Learning (CC BY). The “s” sound and the letter names are by Michelle Hall for Phoenicia (CC BY-SA 3.0).</p>
  <section class="how"><h2>Children</h2><p>Each child has their own progress in both apps. When there’s more than one, the app asks “Who’s playing?” at the start.</p><div id="kids"></div><div id="kidform"></div><button class="btn go" id="kidadd">Add a child</button></section>
@@ -679,7 +993,8 @@ function parent(){
  ${NATIVE&&NATIVE.listVoices?'<section class="how"><h2>Phone voice</h2><p>Used for anything that isn’t pre-recorded. Pick one and tap <b>Hear it</b>. Voices marked “online” only work with internet.</p><div class="row" id="vpick" style="justify-content:flex-start"></div><div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn" id="vhear">Hear it</button><button class="btn" id="vmore">Get more voices</button></div></section>':''}
  ${CAN_UPDATE?'<section class="how"><h2>App updates</h2><p id="upd" role="status"></p><div class="row" id="updbtns" style="justify-content:flex-start"></div></section>':''}
  <div class="danger"><button class="btn" id="rst">Reset ${esc(pname(curP()))}’s progress in ${ED[EDN].title}</button><span id="rc"></span></div>`;
- $('#back').onclick=home;$('#vbtn').onclick=voiceScreen;$('#pbtn').onclick=printScreen;kidsUI();
+ $('#back').onclick=home;$('#vbtn').onclick=voiceScreen;$('#pbtn').onclick=printScreen;kidsUI();abcGardenUI();
+ $('#lttr').onclick=()=>welcomeScreen(null);$('#warmck').onchange=e=>{try{localStorage.setItem('bright-steps-warmup',e.target.checked?'1':'0')}catch(_){}};
  if(NATIVE&&NATIVE.listVoices){let vs=[];try{vs=JSON.parse(NATIVE.listVoices())}catch(e){}
   vs.sort((a,b)=>(a.network-b.network)||(b.quality-a.quality)||a.name.localeCompare(b.name));
   const vp=$('#vpick'),q=v=>v.quality>=500?'best quality':v.quality>=400?'high quality':'standard';
@@ -689,7 +1004,7 @@ function parent(){
   $('#vhear').onclick=hear;$('#vmore').onclick=()=>NATIVE.getMoreVoices()}
  if(CAN_UPDATE){if(UPD.state==='checked'||UPD.state==='installing')UPD.state='idle';renderUpd();$('#updbtns').onclick=updClick}
  $('#rst').onclick=()=>{$('#rc').innerHTML='Erase all progress? <button class="btn small" id="yes">Yes, reset</button> <button class="btn small" id="no">Cancel</button>';
-  $('#yes').onclick=()=>{for(const k of KEYS)prog[k]=fresh();save();parent()};$('#no').onclick=()=>{$('#rc').innerHTML=''}};
+  $('#yes').onclick=()=>{for(const k of KEYS)prog[k]=fresh();if(KEYS.includes('abc')){try{localStorage.removeItem(LKEY())}catch(_){}LREC=null}save();parent()};$('#no').onclick=()=>{$('#rc').innerHTML=''}};
 }
 /* ---------- grown-ups: record letter sounds ---------- */
 let micStream=null;
@@ -754,7 +1069,7 @@ function kidsUI(){
   else{form.innerHTML=`<div class="how"><p>Remove <b>${esc(pname(p))}</b> and all of their progress in both apps? This can’t be undone.</p><div class="row" style="justify-content:flex-start"><button class="btn" id="kyes">Yes, remove</button><button class="btn go" id="kno">Keep</button></div></div>`;
    $('#kno').onclick=()=>{form.innerHTML=''};
    $('#kyes').onclick=()=>{for(const e of Object.keys(ED))try{localStorage.removeItem(progKey(e,p.id))}catch(_){}
-    try{localStorage.removeItem(edKey(p.id))}catch(_){}
+    try{localStorage.removeItem(edKey(p.id));localStorage.removeItem(LKEY(p.id))}catch(_){}LREC=null;
     PROFILES=PROFILES.filter(q=>q!==p);if(PID===p.id){PID=PROFILES[0].id;saveProfiles();useEdition(EDN);parent();return}saveProfiles();form.innerHTML='';kidsUI()}}};
  $('#kidadd').onclick=()=>show(null)}
 /* ---------- printable activities (grown-ups) ---------- */
@@ -792,6 +1107,7 @@ function sheetMissing(l){const hi=[10,10,20,30,50,100][l],rows=A(8,0).map(()=>{c
 function sheetBoard(l){const end=Math.min(50,Math.max(20,NLV[l].end));
  return{kid:'A game for two. Roll, then count on: “I’m on 5… 6, 7, 8!” First to the end wins.',body:`<p class="small"><b>START</b> here ↓ and finish on the yellow square.</p><div class="pboard">${A(end,0).map((_,i)=>`<span>${i+1}</span>`).join('')}</div><p class="small">You need: one die (or a paper spinner with 1–3 for younger players) and a coin or button for each player. Start before square 1. Say each number out loud as you move.</p>`}}
 const SHEETS=[
+ ['abcbook','My ABC Book','abc','A page for each letter your child has met, to read and draw together.',sheetABC],
  ['trace','Letter tracing','letters','Trace, then write the letters your child is learning.',sheetTrace],
  ['sounds','First sounds','letters','Circle the letter each picture starts with.',sheetSounds],
  ['build','Build the word','words','Write one sound in each box for each picture.',sheetBuild],
@@ -802,6 +1118,7 @@ const SHEETS=[
  ['math','Story math','math','Picture story problems for adding and taking away.',sheetMath]];
 let PNAME='';try{PNAME=localStorage.getItem('bright-steps-name')||''}catch(e){}
 function sheetHTML(def,l){const [id,title,area,,make]=def,s=make(l);
+ if(s.pages)return s.pages.map(pg=>`<div class="sheet">${pg}<p class="sfoot">Bright Steps · ${title}</p></div>`).join('');
  const page=`<div class="sheet"><div class="shead"><h1>${title}</h1><span>Name: <b>${PNAME?PNAME.replace(/[<>&"]/g,''):'<i class="nl"></i>'}</b></span></div><p class="kid">${s.kid}</p>${s.body}<p class="sfoot">Bright Steps · ${ACT[area].levels[l].name}</p></div>`;
  return page+(s.key?`<div class="sheet key"><h2>Answers for grown-ups: ${title}</h2><p>${s.key}</p></div>`:'')}
 function printScreen(){
@@ -852,7 +1169,7 @@ function updClick(e){const b=e.target.closest('[data-u]');if(!b)return;const a=b
  if(a==='check'){UPD.state='checking';UPD.info=null;renderUpd();NATIVE.checkForUpdate()}
  else if(a==='install'&&newer()){UPD.state='downloading';renderUpd();NATIVE.installUpdate(UPD.info.url)}
  else if(a==='page')NATIVE.openReleasesPage()}
-loadProfiles();useEdition((()=>{try{return localStorage.getItem(edKey())||'k'}catch(e){return 'k'}})());if(PROFILES.length>1)whoScreen();else splash();
+loadProfiles();useEdition((()=>{try{return localStorage.getItem(edKey())||'k'}catch(e){return 'k'}})());const start=()=>{if(PROFILES.length>1)whoScreen();else splash()};let seen=false;try{seen=localStorage.getItem('bright-steps-welcome')==='1'}catch(e){}if(seen)start();else welcomeScreen(start);
 // Check quietly once when the app opens; the Grown-ups button shows when an update is ready.
 if(CAN_UPDATE)setTimeout(()=>{try{NATIVE.checkForUpdate()}catch(e){}},1500);
 }
